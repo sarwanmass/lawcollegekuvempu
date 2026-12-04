@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cloud Student Management System - Rashtrakavi Kuvempu College of Law. Google Drive operated KSLU admission registry, UniFee engine, and Proforma 1-4 suite.">
+    <title>Cloud Student Management System | Rashtrakavi Kuvempu College of Law</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="sms.css">
+</head>
+<body class="sms-app-shell">
+
+    <!-- Top Management Bar -->
+    <header class="sms-topbar">
+        <div class="sms-topbar-brand">
+            <a href="index.html" title="Return to Public College Website" style="display:flex;align-items:center;gap:12px;">
+                <img src="assets/images/branding/college_emblem.png" alt="RKLC Emblem">
+                <div>
+                    <div class="sms-topbar-title">Rashtrakavi Kuvempu College of Law</div>
+                    <div class="sms-topbar-sub">Cloud Student Management System &bull; KSLU Affiliated</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="sms-topbar-actions">
+            <span id="cloud-status-pill" class="sms-cloud-pill disconnected">
+                <i class="fas fa-cloud"></i> <span>Checking Cloud...</span>
+            </span>
+
+            <span id="active-role-badge" class="sms-role-badge admin" style="display:none;">
+                <i class="fas fa-user-shield"></i> <span id="active-role-text">ADMIN</span>
+            </span>
+
+            <a id="drive-folder-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline sms-btn-sm" style="display:none;">
+                <i class="fab fa-google-drive"></i> Drive Folder
+            </a>
+
+            <button id="sync-cloud-btn" class="btn btn-outline sms-btn-sm" style="display:none;" onclick="syncFromCloud()">
+                <i class="fas fa-rotate"></i> Sync
+            </button>
+
+            <button class="theme-toggle" id="sms-theme-btn" aria-label="Toggle Dark Mode" onclick="toggleSmsTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+
+            <button id="sms-logout-btn" class="btn btn-outline sms-btn-sm" style="display:none;border-color:rgba(239,68,68,0.45);color:var(--color-error);" onclick="logoutSms()">
+                <i class="fas fa-power-off"></i> Sign Out
+            </button>
+        </div>
+    </header>
+
+    <!-- ====================================================================
+         1. COLLEGE MANAGEMENT LOGIN GATE (Strictly College Management Only)
+         ==================================================================== -->
+    <main id="sms-login-screen" class="sms-login-wrapper">
+        <div class="sms-login-card">
+            <div style="text-align:center;margin-bottom:24px;">
+                <img src="assets/images/branding/college_emblem.png" alt="RKLC" style="width:64px;height:64px;object-fit:contain;margin-bottom:10px;">
+                <h1 style="font-family:var(--font-heading);font-size:1.5rem;font-weight:800;">College Management Login</h1>
+                <p style="font-size:0.84rem;color:var(--text-secondary);margin-top:4px;">
+                    Authorized Principal &amp; Admissions Office Desk Only &bull; Google Drive Cloud Ledger
+                </p>
+            </div>
+
+            <form id="sms-login-form" onsubmit="handleSmsLogin(event)">
+                <div class="sms-field" style="margin-bottom:14px;">
+                    <label for="login-username">Management Username</label>
+                    <input type="text" id="login-username" placeholder="e.g. principal or admin" autocomplete="username" required>
+                </div>
+                <div class="sms-field" style="margin-bottom:16px;">
+                    <label for="login-password">Password</label>
+                    <div style="position:relative;">
+                        <input type="password" id="login-password" placeholder="Enter cloud password" autocomplete="current-password" required style="padding-right:42px;">
+                        <button type="button" onclick="togglePasswordVisibility('login-password')" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-secondary);cursor:pointer;">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="login-error-box" style="display:none;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);color:#f87171;padding:10px 12px;border-radius:10px;font-size:0.82rem;margin-bottom:14px;"></div>
+
+                <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width:100%;padding:12px;font-weight:700;">
+                    <i class="fas fa-cloud-arrow-up" style="margin-right:6px;"></i> Sign In to Cloud Portal
+                </button>
+            </form>
+
+            <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border-color);display:flex;flex-direction:column;gap:8px;">
+                <button type="button" class="btn btn-outline sms-btn-sm" style="width:100%;" onclick="openCloudSetupModal()">
+                    <i class="fab fa-google-drive"></i> Connect / Configure Google Drive Cloud URL
+                </button>
+                <div id="preview-mode-wrap" style="display:none;">
+                    <div style="font-size:0.76rem;color:var(--text-secondary);text-align:center;margin:4px 0;">
+                        Google Drive URL not linked yet? Inspect UI in local preview:
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" class="btn btn-outline sms-btn-sm" style="flex:1;" onclick="enterPreviewMode('ADMIN')">Preview as Admin</button>
+                        <button type="button" class="btn btn-outline sms-btn-sm" style="flex:1;" onclick="enterPreviewMode('PRINCIPAL')">Preview as Principal</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top:14px;font-size:0.75rem;color:var(--text-secondary);text-align:center;">
+                <i class="fas fa-lock" style="color:#f59e0b;"></i>
+                <strong>Governance Rule:</strong> Admin can enter &amp; view records only. Once entered, only the <strong>Principal</strong> can edit or delete data.
+            </div>
+        </div>
+    </main>
+
+    <!-- ====================================================================
+         2. AUTHENTICATED CLOUD MANAGEMENT WORKSPACE
+         ==================================================================== -->
+    <div id="sms-dashboard-shell" class="sms-workspace" style="display:none;">
+        <!-- Sidebar Navigation -->
+        <aside class="sms-sidebar">
+            <div class="sms-nav-group-label">Core Operations</div>
+            <button class="sms-nav-btn active" data-view="view-overview" onclick="switchSmsView('view-overview', this)">
+                <i class="fas fa-chart-pie"></i> Overview &amp; Intake
+            </button>
+            <button class="sms-nav-btn" data-view="view-admission" onclick="switchSmsView('view-admission', this)">
+                <i class="fas fa-user-plus"></i> New Student Admission
+            </button>
+            <button class="sms-nav-btn" data-view="view-directory" onclick="switchSmsView('view-directory', this)">
+                <i class="fas fa-address-book"></i> Student Directory
+            </button>
+
+            <div class="sms-nav-group-label">KSLU Statutory Proformas</div>
+            <button class="sms-nav-btn" data-view="view-proforma1" onclick="switchSmsView('view-proforma1', this)">
+                <i class="fas fa-table-list"></i> Proforma-1 (Fees)
+            </button>
+            <button class="sms-nav-btn" data-view="view-proforma2" onclick="switchSmsView('view-proforma2', this)">
+                <i class="fas fa-users-rectangle"></i> Proforma-2 (Fresh List)
+            </button>
+            <button class="sms-nav-btn" data-view="view-proforma3" onclick="switchSmsView('view-proforma3', this)">
+                <i class="fas fa-user-graduate"></i> Proforma-3 (Subsequent)
+            </button>
+            <button class="sms-nav-btn" data-view="view-proforma4" onclick="switchSmsView('view-proforma4', this)">
+                <i class="fas fa-receipt"></i> Proforma-4 (SBI Collect)
+            </button>
+
+            <div class="sms-nav-group-label">Website Leads</div>
+            <button class="sms-nav-btn" data-view="view-enquiries" onclick="switchSmsView('view-enquiries', this)">
+                <i class="fas fa-inbox"></i> Admission Enquiries
+            </button>
+
+            <div id="principal-nav-group" style="display:none;">
+                <div class="sms-nav-group-label" style="color:#f59e0b;">Principal Control</div>
+                <button class="sms-nav-btn" data-view="view-settings" onclick="switchSmsView('view-settings', this)">
+                    <i class="fas fa-sliders"></i> College &amp; Fee Settings
+                </button>
+                <button class="sms-nav-btn" data-view="view-users" onclick="switchSmsView('view-users', this)">
+                    <i class="fas fa-users-cog"></i> Staff &amp; Passwords
+                </button>
+                <button class="sms-nav-btn" data-view="view-audit" onclick="switchSmsView('view-audit', this)">
+                    <i class="fas fa-clock-rotate-left"></i> Cloud Audit Log
+                </button>
+                <button class="sms-nav-btn" data-view="view-trash" onclick="switchSmsView('view-trash', this)">
+                    <i class="fas fa-trash-arrow-up"></i> Deleted Trash Bin
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <section class="sms-main">
+
+            <!-- VIEW 1: OVERVIEW & ANALYTICS -->
+            <div id="view-overview" class="sms-view active">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Institutional Overview</h2>
+                        <p id="overview-subtitle">Academic Year 2026-27 &bull; Live Google Drive Ledger</p>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button class="btn btn-primary sms-btn-sm" onclick="switchSmsView('view-admission')">
+                            <i class="fas fa-plus"></i> Admit New Student
+                        </button>
+                        <button id="btn-drive-snapshot" class="btn btn-outline sms-btn-sm" style="display:none;" onclick="triggerDriveBackup()">
+                            <i class="fab fa-google-drive"></i> Save Drive Backup Snapshot
+                        </button>
+                    </div>
+                </div>
+
+                <div id="admin-lock-overview-banner" class="sms-lock-banner" style="display:none;">
+                    <i class="fas fa-shield-halved"></i>
+                    <div>
+                        <strong>Admin Append-Only Mode Active:</strong> You can enter new students, upload documents to Google Drive, record SBI Collect challans, and generate Proformas 1–4. Editing or deleting committed records is locked and restricted to the <strong>Principal</strong>.
+                    </div>
+                </div>
+
+                <div class="sms-stats-grid">
+                    <div class="sms-stat-card">
+                        <div class="sms-stat-label">Total Admitted</div>
+                        <div class="sms-stat-value" id="ov-total-students">0</div>
+                        <div class="sms-stat-sub" id="ov-intake-sub">Sanctioned Intake: 120 (60+60)</div>
+                    </div>
+                    <div class="sms-stat-card">
+                        <div class="sms-stat-label">Fresh vs Subsequent</div>
+                        <div class="sms-stat-value" id="ov-fresh-sub">0 / 0</div>
+                        <div class="sms-stat-sub">1st Year Fresh / 2nd-5th Year</div>
+                    </div>
+                    <div class="sms-stat-card">
+                        <div class="sms-stat-label">Total UniFee Considered</div>
+                        <div class="sms-stat-value" id="ov-total-unifee">Rs. 0</div>
+                        <div class="sms-stat-sub">Sum of ticked University Fees</div>
+                    </div>
+                    <div class="sms-stat-card">
+                        <div class="sms-stat-label">SBI Collect Remitted</div>
+                        <div class="sms-stat-value" id="ov-total-sbi">Rs. 0</div>
+                        <div class="sms-stat-sub" id="ov-reconcile-status">Pending reconciliation</div>
+                    </div>
+                </div>
+
+                <div class="sms-form-grid-2">
+                    <div class="sms-panel">
+                        <div class="sms-panel-title"><span><i class="fas fa-layer-group"></i> Course &amp; Year Breakdown</span></div>
+                        <div id="ov-course-breakdown" class="sms-table-scroll"></div>
+                    </div>
+                    <div class="sms-panel">
+                        <div class="sms-panel-title"><span><i class="fas fa-users"></i> Category &amp; Domicile Summary</span></div>
+                        <div id="ov-category-breakdown" class="sms-table-scroll"></div>
+                    </div>
+                </div>
+
+                <div class="sms-panel">
+                    <div class="sms-panel-title"><span><i class="fas fa-clock"></i> Recent Admissions</span></div>
+                    <div id="ov-recent-list" class="sms-table-scroll"></div>
+                </div>
+            </div>
+
+            <!-- VIEW 2: NEW STUDENT ADMISSION / PRINCIPAL EDIT FORM -->
+            <div id="view-admission" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2 id="admission-form-heading">New Student Admission Form (KSLU 2026-27)</h2>
+                        <p>Complete KSLU Application + Proforma 1/2/3 Details + UniFee Tick Calculator</p>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" id="cancel-edit-btn" class="btn btn-outline sms-btn-sm" style="display:none;" onclick="cancelPrincipalEdit()">
+                            <i class="fas fa-xmark"></i> Cancel Edit
+                        </button>
+                        <button type="button" class="btn btn-outline sms-btn-sm" onclick="resetAdmissionForm()">
+                            <i class="fas fa-eraser"></i> Clear Form
+                        </button>
+                    </div>
+                </div>
+
+                <div id="admin-immutable-warning" class="sms-lock-banner">
+                    <i class="fas fa-triangle-exclamation"></i>
+                    <div>
+                        <strong>Verify Before Submitting:</strong> Once saved to Google Drive, Admin staff <strong>cannot edit or delete</strong> this student record. Only the Principal can make corrections.
+                    </div>
+                </div>
+
+                <form id="student-admission-form" onsubmit="submitStudentForm(event)">
+                    <input type="hidden" id="stu-edit-id" value="">
+
+                    <!-- Principal Edit Reason Box (Shown ONLY when Principal is editing) -->
+                    <div id="principal-edit-reason-box" class="sms-panel" style="display:none;border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.08);">
+                        <div class="sms-field">
+                            <label for="stu-edit-reason" style="color:#f59e0b;">Principal Edit Reason (Required for Cloud Audit Log) *</label>
+                            <input type="text" id="stu-edit-reason" placeholder="State the reason for modifying this committed record...">
+                        </div>
+                    </div>
+
+                    <!-- Section A: Programme & Admission Type -->
+                    <div class="sms-panel">
+                        <div class="sms-panel-title"><span>1. College, Programme &amp; Admission Classification</span></div>
+                        <div class="sms-form-grid">
+                            <div class="sms-field">
+                                <label for="stu-academic-year">Academic Year *</label>
+                                <input type="text" id="stu-academic-year" value="2026-27" required>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-app-no">Application No. (Auto if blank)</label>
+                                <input type="text" id="stu-app-no" placeholder="e.g. RKLC/2026-27/001">
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-course">Course *</label>
+                                <select id="stu-course" required onchange="onFeeDriversChanged()">
+                                    <option value="3-Year LL.B">3-Year LL.B</option>
+                                    <option value="5-Year B.A. LL.B">5-Year B.A. LL.B</option>
+                                    <option value="5-Year B.B.A. LL.B">5-Year B.B.A. LL.B</option>
+                                    <option value="5-Year B.Com. LL.B">5-Year B.Com. LL.B</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-study-year">Admitted Year *</label>
+                                <select id="stu-study-year" required onchange="onStudyYearOrTypeChanged()">
+                                    <option value="1">1st Year (Fresh Admission - Proforma 2)</option>
+                                    <option value="2">2nd Year (Subsequent - Proforma 3)</option>
+                                    <option value="3">3rd Year (Subsequent - Proforma 3)</option>
+                                    <option value="4">4th Year (Subsequent - Proforma 3)</option>
+                                    <option value="5">5th Year (Subsequent - Proforma 3)</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-admission-type">Admission Type</label>
+                                <select id="stu-admission-type" onchange="onStudyYearOrTypeChanged()">
+                                    <option value="FRESH">Fresh Admission (1st Year)</option>
+                                    <option value="SUBSEQUENT">Subsequent Year Promotion</option>
+                                    <option value="TRANSFER">Admission Transfer (KSLU Permission)</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-fine-type">Admission Fine Status</label>
+                                <select id="stu-fine-type" onchange="onFeeDriversChanged()">
+                                    <option value="WITHOUT_FINE">Without Fine</option>
+                                    <option value="WITH_FINE">With Fine (Late Admission)</option>
+                                    <option value="SPECIAL_FINE">Special Fine Admission</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-college-code">College Code</label>
+                                <input type="text" id="stu-college-code" value="RKLC">
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-programme-code">Programme Code</label>
+                                <input type="text" id="stu-programme-code" value="LLB-3Y">
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-reg-no">Admission / KSLU Registration No.</label>
+                                <input type="text" id="stu-reg-no" placeholder="Mandatory for Subsequent Year">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section B: Candidate Personal Details + Photo -->
+                    <div class="sms-panel">
+                        <div class="sms-panel-title"><span>2. Candidate Personal, Category &amp; Domicile Particulars</span></div>
+                        <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px;align-items:flex-start;">
+                            <div class="sms-photo-box" id="stu-photo-preview">
+                                <i class="fas fa-user" style="font-size:2rem;margin-bottom:6px;"></i>
+                                <span>4cm x 5cm<br>Photo</span>
+                            </div>
+                            <div style="flex:1;min-width:240px;">
+                                <div class="sms-field" style="margin-bottom:10px;">
+                                    <label for="stu-photo-input">Upload Latest Passport Photograph (Stored in Google Drive)</label>
+                                    <input type="file" id="stu-photo-input" accept="image/*" onchange="handlePhotoSelect(event)">
+                                </div>
+                                <div class="sms-field">
+                                    <label for="stu-name">5. Name of Candidate (As in Qualifying Marks Card - BLOCK LETTERS) *</label>
+                                    <input type="text" id="stu-name" class="sms-uppercase" placeholder="FIRST NAME MIDDLE NAME SURNAME" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sms-form-grid">
+                            <div class="sms-field">
+                                <label for="stu-father">6. Father's Name *</label>
+                                <input type="text" id="stu-father" required>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-mother">7. Mother's Name *</label>
+                                <input type="text" id="stu-mother" required>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-dob">8. Date of Birth (DD/MM/YYYY) *</label>
+                                <input type="text" id="stu-dob" placeholder="DD/MM/YYYY" maxlength="10" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}" title="Enter Date of Birth as DD/MM/YYYY (e.g. 15/08/2003)" oninput="formatDmyInput(this)" required>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-gender">9. Gender *</label>
+                                <select id="stu-gender" required>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Transgender">Transgender</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-domicile">Domicile (Proforma-1 &amp; Fee Rule) *</label>
+                                <select id="stu-domicile" required onchange="onDomicileChanged()">
+                                    <option value="KARNATAKA">Karnataka Student</option>
+                                    <option value="NON_KARNATAKA">Non-Karnataka Student</option>
+                                    <option value="FOREIGN">Foreign Student</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-state">Belongs to which State *</label>
+                                <input type="text" id="stu-state" value="Karnataka" required>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-nationality">10. Nationality</label>
+                                <input type="text" id="stu-nationality" value="Indian">
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-religion">11. Religion</label>
+                                <input type="text" id="stu-religion" placeholder="e.g. Hindu / Muslim / Christian">
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-category">12. Category (Proforma-1 &amp; 2) *</label>
+                                <select id="stu-category" required onchange="onFeeDriversChanged()">
+                                    <option value="GM">GM (General Merit)</option>
+                                    <option value="SC-A">SC-A</option>
+                                    <option value="SC-B">SC-B</option>
+                                    <option value="SC-C">SC-C</option>
+                                    <option value="ST">ST (Scheduled Tribe)</option>
+                                    <option value="Cat-I">Cat-I</option>
+                                    <option value="2A">2A</option>
+                                    <option value="2B">2B</option>
+                                    <option value="3A">3A</option>
+                                    <option value="3B">3B</option>
+                                    <option value="OBC">OBC (Non-Karnataka)</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-income-slab">Family Annual Income Slab (SC/ST Fee Concession)</label>
+                                <select id="stu-income-slab" onchange="onFeeDriversChanged()">
+                                    <option value="ABOVE_10L">Above 10 Lakhs / N.A.</option>
+                                    <option value="2.5L_TO_10L">Between 2.50 Lakhs to 10.00 Lakhs (Above 2.5L)</option>
+                                    <option value="BELOW_2.5L">Below 2.50 Lakhs (Sports Fee Exempt for KA SC/ST)</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-minority">Out of Minority (Proforma-1)?</label>
+                                <select id="stu-minority">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-marital">15. Marital Status</label>
+                                <select id="stu-marital">
+                                    <option value="Unmarried">Unmarried</option>
+                                    <option value="Married">Married</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-employed">16. Whether Employed?</label>
+                                <select id="stu-employed">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes (Enclose NOC)</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-noc">NOC Enclosed (If Employed)?</label>
+                                <select id="stu-noc">
+                                    <option value="No">No / N.A.</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-divyangjan">Divyangjan (PWD)?</label>
+                                <select id="stu-divyangjan">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes (Enclose PWD Certificate)</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-pwd-details">PWD Certificate Details / %</label>
+                                <input type="text" id="stu-pwd-details" placeholder="Cert No. / Disability % if Yes">
+                            </div>
+                        </div>
+
+                        <!-- Foreign Student Fields -->
+                        <div id="foreign-student-fields" style="display:none;margin-top:14px;padding:14px;border-radius:12px;border:1px dashed var(--accent-cyan);background:rgba(14,165,233,0.06);">
+                            <div style="font-weight:700;font-size:0.85rem;margin-bottom:10px;color:var(--accent-cyan);">Foreign Student Passport &amp; Visa Details (Required for Proforma 2 &amp; 3)</div>
+                            <div class="sms-form-grid">
+                                <div class="sms-field">
+                                    <label for="stu-foreign-country">Country Name</label>
+                                    <input type="text" id="stu-foreign-country">
+                                </div>
+                                <div class="sms-field">
+                                    <label for="stu-foreign-passport">Passport No.</label>
+                                    <input type="text" id="stu-foreign-passport">
+                                </div>
+                                <div class="sms-field">
+                                    <label for="stu-foreign-passport-date">Passport Issue Date</label>
+                                    <input type="date" id="stu-foreign-passport-date">
+                                </div>
+                                <div class="sms-field">
+                                    <label for="stu-foreign-visa">Visa Valid Up To</label>
+                                    <input type="date" id="stu-foreign-visa">
+                                </div>
+                                <div class="sms-field">
+                                    <label for="stu-foreign-email">Foreign Student Email ID</label>
+                                    <input type="email" id="stu-foreign-email">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section C: Academic Details & Eligibility -->
+                    <div class="sms-panel">
+                        <div class="sms-panel-title"><span>3. Academic Details (17A) &amp; Proforma 2/3 Qualifying Records</span></div>
+
+                        <div class="sms-form-grid" style="margin-bottom:14px;">
+                            <div class="sms-field">
+                                <label for="stu-qual-exam">Qualifying Examination Passed (e.g. B.A / B.Com / B.Sc / II PUC)</label>
+                                <input type="text" id="stu-qual-exam" placeholder="B.A / B.Com / B.Sc / B.B.A / B.C.A / II PUC">
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-qual-board">Name of Qualifying Board / University</label>
+                                <input type="text" id="stu-qual-board" placeholder="e.g. Bangalore University / Dept of PU Education">
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-qual-obtained">Qualifying Total Marks Obtained</label>
+                                <input type="number" step="0.01" id="stu-qual-obtained" oninput="calcQualifyingPct()">
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-qual-max">Qualifying Maximum Marks</label>
+                                <input type="number" step="0.01" id="stu-qual-max" oninput="calcQualifyingPct()">
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-qual-pct">% of Marks Secured (Auto)</label>
+                                <input type="text" id="stu-qual-pct" readonly>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-elig-board-type">Eligibility Fee Applicability</label>
+                                <select id="stu-elig-board-type" onchange="onFeeDriversChanged()">
+                                    <option value="NONE">None / Not Applicable</option>
+                                    <option value="KARNATAKA">Karnataka University / Boards (Rs. 600)</option>
+                                    <option value="NON_KARNATAKA">Non-Karnataka University / Boards (Rs. 4,200)</option>
+                                    <option value="FOREIGN">Foreign University / Boards (Rs. 19,200)</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-elig-no">Eligibility Certificate No.</label>
+                                <input type="text" id="stu-elig-no" placeholder="For Non-KA / Migration if applicable">
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-elig-date">Eligibility Certificate Date</label>
+                                <input type="date" id="stu-elig-date">
+                            </div>
+                        </div>
+
+                        <!-- Subsequent Year Proforma-3 Fields -->
+                        <div id="subsequent-year-fields" style="display:none;margin-bottom:16px;padding:14px;border-radius:12px;border:1px dashed var(--accent-gold);background:rgba(37,99,235,0.06);">
+                            <div style="font-weight:700;font-size:0.85rem;margin-bottom:10px;color:var(--accent-cyan);">Subsequent Year / Transfer Particulars (Required for Proforma-3)</div>
+                            <div class="sms-form-grid">
+                                <div class="sms-field">
+                                    <label for="stu-sem-odd">Subjects Passed in 1/3/5/7 Sem</label>
+                                    <input type="text" id="stu-sem-odd" placeholder="e.g. 5 / 5">
+                                </div>
+                                <div class="sms-field">
+                                    <label for="stu-sem-even">Subjects Passed in 2/4/6/8 Sem</label>
+                                    <input type="text" id="stu-sem-even" placeholder="e.g. 5 / 5">
+                                </div>
+                                <div class="sms-field">
+                                    <label for="stu-promo-elig">Promotional Eligibility (Yes/No)</label>
+                                    <select id="stu-promo-elig">
+                                        <option value="Yes">Yes</option>
+                                        <option value="No">No</option>
+                                    </select>
+                                </div>
+                                <div class="sms-field">
+                                    <label for="stu-transfer-perm">Admission Transfer KSLU Permission Letter No. &amp; Date</label>
+                                    <input type="text" id="stu-transfer-perm" placeholder="If transfer admission">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 17A Full Marks Table -->
+                        <div class="sms-table-scroll">
+                            <table class="sms-acad-table">
+                                <thead>
+                                    <tr>
+                                        <th>Sl No</th>
+                                        <th>Qualification</th>
+                                        <th>College / Board / University</th>
+                                        <th>Year of Passing</th>
+                                        <th>Marks Obtained</th>
+                                        <th>Maximum Marks</th>
+                                        <th>Percentage (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="acad-rows-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Section D: Contact & Addresses (19 & 20) -->
+                    <div class="sms-panel">
+                        <div class="sms-panel-title"><span>4. Contact &amp; Correspondence / Permanent Address (19 &amp; 20)</span></div>
+                        <div class="sms-form-grid" style="margin-bottom:14px;">
+                            <div class="sms-field">
+                                <label for="stu-mobile">Mobile Number *</label>
+                                <input type="tel" id="stu-mobile" placeholder="10-digit mobile number" required>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-email">Email ID</label>
+                                <input type="email" id="stu-email" placeholder="student@example.com">
+                            </div>
+                        </div>
+
+                        <div class="sms-form-grid-2">
+                            <div style="padding:12px;border:1px solid var(--border-color);border-radius:12px;">
+                                <div style="font-weight:700;font-size:0.86rem;margin-bottom:10px;">19. Present Address (Correspondence)</div>
+                                <div class="sms-field" style="margin-bottom:8px;">
+                                    <label for="pres-line">House No., Street Name, P.O.</label>
+                                    <input type="text" id="pres-line">
+                                </div>
+                                <div class="sms-form-grid">
+                                    <div class="sms-field"><label for="pres-city">City</label><input type="text" id="pres-city"></div>
+                                    <div class="sms-field"><label for="pres-district">District</label><input type="text" id="pres-district"></div>
+                                    <div class="sms-field"><label for="pres-state">State</label><input type="text" id="pres-state" value="Karnataka"></div>
+                                    <div class="sms-field"><label for="pres-pin">PIN Code</label><input type="text" id="pres-pin"></div>
+                                </div>
+                            </div>
+
+                            <div style="padding:12px;border:1px solid var(--border-color);border-radius:12px;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                                    <span style="font-weight:700;font-size:0.86rem;">20. Permanent Address</span>
+                                    <label style="font-size:0.78rem;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                                        <input type="checkbox" id="same-as-present" onchange="copyPresentToPermanent()"> Same as Present
+                                    </label>
+                                </div>
+                                <div class="sms-field" style="margin-bottom:8px;">
+                                    <label for="perm-line">House No., Street Name, P.O.</label>
+                                    <input type="text" id="perm-line">
+                                </div>
+                                <div class="sms-form-grid">
+                                    <div class="sms-field"><label for="perm-city">City</label><input type="text" id="perm-city"></div>
+                                    <div class="sms-field"><label for="perm-district">District</label><input type="text" id="perm-district"></div>
+                                    <div class="sms-field"><label for="perm-state">State</label><input type="text" id="perm-state" value="Karnataka"></div>
+                                    <div class="sms-field"><label for="perm-pin">PIN Code</label><input type="text" id="perm-pin"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section E: UniFee Tick-Only Calculator (18) -->
+                    <div class="sms-panel">
+                        <div class="sms-panel-title">
+                            <span><i class="fas fa-check-double" style="color:#10b981;"></i> 5. University Fee (UniFee) — Tick Only Applicable Fee Heads</span>
+                            <button type="button" class="btn btn-outline sms-btn-sm" onclick="autoTickUniFeeByProfile()">
+                                <i class="fas fa-wand-magic-sparkles"></i> Auto-Tick Per KSLU Circular
+                            </button>
+                        </div>
+                        <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:12px;">
+                            <strong>UniFee Rule:</strong> Only <strong>ticked (<i class="fas fa-check-square" style="color:#10b981;"></i>)</strong> fee heads are considered and summed into Total University Fee Paid. Unticked rows are excluded (Rs. 0).
+                        </p>
+
+                        <div class="sms-table-scroll">
+                            <table class="unifee-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:60px;">Tick</th>
+                                        <th>Circular Sl.</th>
+                                        <th>University Fee Particular</th>
+                                        <th>KSLU Rule / Note</th>
+                                        <th>Proforma-1 Column</th>
+                                        <th style="text-align:right;">Amount (Rs.)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="unifee-checklist-tbody"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="unifee-total-bar">
+                            <div>
+                                <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-secondary);">Proforma-1 Statutory UniFee</div>
+                                <div style="font-size:1.15rem;font-weight:700;" id="unifee-proforma1-total-display">Rs. 0</div>
+                            </div>
+                            <div>
+                                <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-secondary);">Extra Ticked UniFee (Elig / Migr / Trans / RC)</div>
+                                <div style="font-size:1.15rem;font-weight:700;" id="unifee-extra-total-display">Rs. 0</div>
+                            </div>
+                            <div>
+                                <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;color:#10b981;font-weight:700;">18) Total University Fee Considered (Ticked Only)</div>
+                                <div style="font-size:1.55rem;font-weight:800;color:#10b981;" id="unifee-grand-total-display">Rs. 0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section F: Office Use, Receipt & Google Drive Document Uploads -->
+                    <div class="sms-panel">
+                        <div class="sms-panel-title"><span>6. College Office Use, Admission Receipt &amp; Google Drive Enclosures</span></div>
+                        <div class="sms-form-grid" style="margin-bottom:14px;">
+                            <div class="sms-field">
+                                <label for="stu-date-adm">Date of Admission *</label>
+                                <input type="date" id="stu-date-adm" required>
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-receipt-no">Receipt No.</label>
+                                <input type="text" id="stu-receipt-no" placeholder="e.g. RKLC-2026-001">
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-receipt-date">Receipt Date</label>
+                                <input type="date" id="stu-receipt-date">
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-college-fee">College Tuition / Misc Fee Paid (Separate from UniFee, Rs.)</label>
+                                <input type="number" id="stu-college-fee" value="0" min="0">
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-challan-ref">SBI Collect Challan Reference No. (Optional Link)</label>
+                                <input type="text" id="stu-challan-ref" placeholder="e.g. DU12345678">
+                            </div>
+                            <div class="sms-field">
+                                <label for="stu-office-remarks">Office Remarks</label>
+                                <input type="text" id="stu-office-remarks" placeholder="Certificates verified, etc.">
+                            </div>
+                        </div>
+
+                        <div style="padding:14px;border:1px dashed var(--border-color);border-radius:12px;">
+                            <label style="font-weight:700;font-size:0.86rem;display:block;margin-bottom:8px;">
+                                <i class="fab fa-google-drive"></i> Upload Enclosures to Google Drive (Marks Cards, Caste/Income, Eligibility, PWD, NOC)
+                            </label>
+                            <input type="file" id="stu-docs-input" multiple accept=".pdf,image/*" onchange="handleDocsSelect(event)">
+                            <div id="stu-docs-queued" style="margin-top:8px;font-size:0.8rem;color:var(--text-secondary);"></div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:16px;">
+                        <button type="submit" id="stu-submit-btn" class="btn btn-primary btn-lg">
+                            <i class="fas fa-cloud-arrow-up" style="margin-right:8px;"></i> Commit Student Admission to Google Drive
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- VIEW 3: STUDENT DIRECTORY -->
+            <div id="view-directory" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Student Directory &amp; Dossiers</h2>
+                        <p>Search admitted students, inspect Google Drive documents, print 2-page KSLU form &amp; receipts.</p>
+                    </div>
+                    <button class="btn btn-outline sms-btn-sm" onclick="exportDirectoryCSV()">
+                        <i class="fas fa-file-csv"></i> Export Filtered CSV
+                    </button>
+                </div>
+
+                <div class="sms-panel">
+                    <div class="sms-form-grid">
+                        <div class="sms-field">
+                            <label for="dir-search">Search Name / App No / Reg No / Mobile</label>
+                            <input type="text" id="dir-search" oninput="renderDirectoryTable()" placeholder="Type to search...">
+                        </div>
+                        <div class="sms-field">
+                            <label for="dir-course">Course</label>
+                            <select id="dir-course" onchange="renderDirectoryTable()">
+                                <option value="ALL">All Courses</option>
+                                <option value="3-Year LL.B">3-Year LL.B</option>
+                                <option value="5-Year B.A. LL.B">5-Year B.A. LL.B</option>
+                                <option value="5-Year B.B.A. LL.B">5-Year B.B.A. LL.B</option>
+                                <option value="5-Year B.Com. LL.B">5-Year B.Com. LL.B</option>
+                            </select>
+                        </div>
+                        <div class="sms-field">
+                            <label for="dir-year">Year</label>
+                            <select id="dir-year" onchange="renderDirectoryTable()">
+                                <option value="ALL">All Years</option>
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                                <option value="5">5th Year</option>
+                            </select>
+                        </div>
+                        <div class="sms-field">
+                            <label for="dir-category">Category</label>
+                            <select id="dir-category" onchange="renderDirectoryTable()">
+                                <option value="ALL">All Categories</option>
+                                <option value="SC-A">SC-A</option>
+                                <option value="SC-B">SC-B</option>
+                                <option value="SC-C">SC-C</option>
+                                <option value="ST">ST</option>
+                                <option value="Cat-I">Cat-I</option>
+                                <option value="2A">2A</option>
+                                <option value="2B">2B</option>
+                                <option value="3A">3A</option>
+                                <option value="3B">3B</option>
+                                <option value="OBC">OBC</option>
+                                <option value="GM">GM</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sms-table-scroll sms-panel" style="padding:0;">
+                    <table class="sms-data-table">
+                        <thead>
+                            <tr>
+                                <th>App No / Reg No</th>
+                                <th>Candidate Name</th>
+                                <th>Course &amp; Year</th>
+                                <th>Category / Domicile</th>
+                                <th>Adm Date</th>
+                                <th>UniFee (Ticked)</th>
+                                <th>Entry Audit</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="directory-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 4: PROFORMA-1 -->
+            <div id="view-proforma1" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Proforma-1: Consolidated Statement of Fees Collected</h2>
+                        <p>Year-wise &amp; Course-wise consolidated KSLU fee matrix (A3 Size Landscape)</p>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn btn-primary sms-btn-sm" onclick="printProforma('proforma1-preview', 'Proforma-1 Fees Collected')">
+                            <i class="fas fa-print"></i> Print / Save A3 PDF
+                        </button>
+                        <button class="btn btn-outline sms-btn-sm" onclick="exportProforma1Excel()">
+                            <i class="fas fa-file-excel"></i> Export Excel (.xls)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sms-panel">
+                    <div class="sms-form-grid">
+                        <div class="sms-field">
+                            <label for="p1-course">Course</label>
+                            <select id="p1-course" onchange="renderProforma1()">
+                                <option value="3-Year LL.B">3-Year LL.B</option>
+                                <option value="5-Year B.A. LL.B">5-Year B.A. LL.B</option>
+                                <option value="5-Year B.B.A. LL.B">5-Year B.B.A. LL.B</option>
+                                <option value="5-Year B.Com. LL.B">5-Year B.Com. LL.B</option>
+                                <option value="ALL">All Courses Combined</option>
+                            </select>
+                        </div>
+                        <div class="sms-field">
+                            <label for="p1-year">Study Year (1, 2, 3, 4, 5)</label>
+                            <select id="p1-year" onchange="renderProforma1()">
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                                <option value="5">5th Year</option>
+                                <option value="ALL">All Years</option>
+                            </select>
+                        </div>
+                        <div class="sms-field">
+                            <label for="p1-acad-year">Academic Year</label>
+                            <input type="text" id="p1-acad-year" value="2026-27" oninput="renderProforma1()">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="proforma1-preview" class="proforma-paper-wrap"></div>
+            </div>
+
+            <!-- VIEW 5: PROFORMA-2 -->
+            <div id="view-proforma2" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Proforma-2: Consolidated Fresh Admission List (1st Year)</h2>
+                        <p>Per KSLU Rule: 10 students per page, Times New Roman 14pt, sorted by Date of Admission, A3 Landscape</p>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn btn-primary sms-btn-sm" onclick="printProforma('proforma2-preview', 'Proforma-2 Fresh Admissions')">
+                            <i class="fas fa-print"></i> Print / Save A3 PDF
+                        </button>
+                        <button class="btn btn-outline sms-btn-sm" onclick="exportProforma2Excel()">
+                            <i class="fas fa-file-excel"></i> Export Excel (.xls)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sms-panel">
+                    <div class="sms-form-grid">
+                        <div class="sms-field">
+                            <label for="p2-course">Course</label>
+                            <select id="p2-course" onchange="renderProforma2()">
+                                <option value="3-Year LL.B">3-Year LL.B</option>
+                                <option value="5-Year B.A. LL.B">5-Year B.A. LL.B</option>
+                                <option value="5-Year B.B.A. LL.B">5-Year B.B.A. LL.B</option>
+                                <option value="5-Year B.Com. LL.B">5-Year B.Com. LL.B</option>
+                                <option value="ALL">All Courses Combined</option>
+                            </select>
+                        </div>
+                        <div class="sms-field">
+                            <label for="p2-acad-year">Academic Year</label>
+                            <input type="text" id="p2-acad-year" value="2026-27" oninput="renderProforma2()">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="proforma2-preview" class="proforma-paper-wrap"></div>
+            </div>
+
+            <!-- VIEW 6: PROFORMA-3 -->
+            <div id="view-proforma3" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Proforma-3: Subsequent Year Admissions (2nd / 3rd / 4th / 5th Year)</h2>
+                        <p>Includes 1/3/5/7 &amp; 2/4/6/8 Sem Passed, Promotional Eligibility, and KSLU Transfer Permission</p>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn btn-primary sms-btn-sm" onclick="printProforma('proforma3-preview', 'Proforma-3 Subsequent Admissions')">
+                            <i class="fas fa-print"></i> Print / Save A3 PDF
+                        </button>
+                        <button class="btn btn-outline sms-btn-sm" onclick="exportProforma3Excel()">
+                            <i class="fas fa-file-excel"></i> Export Excel (.xls)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sms-panel">
+                    <div class="sms-form-grid">
+                        <div class="sms-field">
+                            <label for="p3-course">Course</label>
+                            <select id="p3-course" onchange="renderProforma3()">
+                                <option value="3-Year LL.B">3-Year LL.B</option>
+                                <option value="5-Year B.A. LL.B">5-Year B.A. LL.B</option>
+                                <option value="5-Year B.B.A. LL.B">5-Year B.B.A. LL.B</option>
+                                <option value="5-Year B.Com. LL.B">5-Year B.Com. LL.B</option>
+                                <option value="ALL">All Courses Combined</option>
+                            </select>
+                        </div>
+                        <div class="sms-field">
+                            <label for="p3-year">Year</label>
+                            <select id="p3-year" onchange="renderProforma3()">
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                                <option value="5">5th Year</option>
+                                <option value="ALL">All Subsequent Years (2-5)</option>
+                            </select>
+                        </div>
+                        <div class="sms-field">
+                            <label for="p3-acad-year">Academic Year</label>
+                            <input type="text" id="p3-acad-year" value="2026-27" oninput="renderProforma3()">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="proforma3-preview" class="proforma-paper-wrap"></div>
+            </div>
+
+            <!-- VIEW 7: PROFORMA-4 (SBI COLLECT) -->
+            <div id="view-proforma4" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Proforma-4: Consolidated Payment Details of SBI Collect</h2>
+                        <p>Record SBI Collect Challan remittances and reconcile against total University Fees collected.</p>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn btn-primary sms-btn-sm" onclick="printProforma('proforma4-preview', 'Proforma-4 SBI Collect')">
+                            <i class="fas fa-print"></i> Print / Save A3 PDF
+                        </button>
+                        <button class="btn btn-outline sms-btn-sm" onclick="exportProforma4Excel()">
+                            <i class="fas fa-file-excel"></i> Export Excel (.xls)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add SBI Collect Challan Form -->
+                <div class="sms-panel">
+                    <div class="sms-panel-title"><span><i class="fas fa-plus-circle"></i> Record New SBI Collect Challan</span></div>
+                    <form id="challan-form" onsubmit="submitChallanForm(event)" class="sms-form-grid">
+                        <div class="sms-field">
+                            <label for="chl-ref">Challan Reference No. *</label>
+                            <input type="text" id="chl-ref" placeholder="e.g. DU98765432" required>
+                        </div>
+                        <div class="sms-field">
+                            <label for="chl-dated">Dated *</label>
+                            <input type="date" id="chl-dated" required>
+                        </div>
+                        <div class="sms-field">
+                            <label for="chl-course">Course *</label>
+                            <select id="chl-course" required>
+                                <option value="3-Year LL.B">3-Year LL.B</option>
+                                <option value="5-Year B.A. LL.B">5-Year B.A. LL.B</option>
+                                <option value="5-Year B.B.A. LL.B">5-Year B.B.A. LL.B</option>
+                                <option value="5-Year B.Com. LL.B">5-Year B.Com. LL.B</option>
+                            </select>
+                        </div>
+                        <div class="sms-field">
+                            <label for="chl-year">Year *</label>
+                            <select id="chl-year" required>
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                                <option value="5">5th Year</option>
+                            </select>
+                        </div>
+                        <div class="sms-field">
+                            <label for="chl-students">No. of Students *</label>
+                            <input type="number" id="chl-students" min="1" required>
+                        </div>
+                        <div class="sms-field">
+                            <label for="chl-amount">Amount (Rs.) *</label>
+                            <input type="number" id="chl-amount" min="0" step="0.01" required>
+                        </div>
+                        <div class="sms-field">
+                            <label for="chl-remarks">Remarks</label>
+                            <input type="text" id="chl-remarks" placeholder="Batch 1 / Without Fine">
+                        </div>
+                        <div class="sms-field" style="justify-content:flex-end;">
+                            <button type="submit" class="btn btn-primary" style="padding:10px 14px;">
+                                <i class="fas fa-save"></i> Add Challan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="proforma4-reconcile-bar" class="sms-panel"></div>
+                <div id="proforma4-preview" class="proforma-paper-wrap"></div>
+            </div>
+
+            <!-- VIEW 8: WEBSITE ADMISSION ENQUIRIES -->
+            <div id="view-enquiries" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Website Admission Enquiries</h2>
+                        <p>Leads captured from the college website — click "Convert to Admission" to pre-fill a student entry.</p>
+                    </div>
+                </div>
+                <div class="sms-table-scroll sms-panel" style="padding:0;">
+                    <table class="sms-data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Candidate</th>
+                                <th>Contact</th>
+                                <th>Category</th>
+                                <th>UG %</th>
+                                <th>Message</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="enquiries-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 9: PRINCIPAL SETTINGS -->
+            <div id="view-settings" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>College Profile &amp; KSLU Fee Circular Config</h2>
+                        <p>Principal-only settings stored in Google Drive (`Settings` sheet).</p>
+                    </div>
+                </div>
+                <div class="sms-panel">
+                    <div class="sms-panel-title"><span>Institutional Details (Appears on Forms &amp; Proformas)</span></div>
+                    <form onsubmit="saveCollegeProfileSettings(event)" class="sms-form-grid">
+                        <div class="sms-field"><label for="set-college-name">College Name</label><input type="text" id="set-college-name"></div>
+                        <div class="sms-field"><label for="set-college-code">College Code</label><input type="text" id="set-college-code"></div>
+                        <div class="sms-field"><label for="set-prog-code">Default Programme Code</label><input type="text" id="set-prog-code"></div>
+                        <div class="sms-field"><label for="set-affln-no">Affiliation Notification No.</label><input type="text" id="set-affln-no"></div>
+                        <div class="sms-field"><label for="set-intake">Intake Sanctioned</label><input type="text" id="set-intake"></div>
+                        <div class="sms-field"><label for="set-acad-year">Active Academic Year</label><input type="text" id="set-acad-year"></div>
+                        <div class="sms-field" style="grid-column:1/-1;"><button type="submit" class="btn btn-primary sms-btn-sm">Save College Profile to Google Drive</button></div>
+                    </form>
+                </div>
+
+                <div class="sms-panel">
+                    <div class="sms-panel-title"><span>KSLU Circular Fee Rates (Principal Override)</span></div>
+                    <div class="sms-table-scroll">
+                        <table class="unifee-table">
+                            <thead>
+                                <tr>
+                                    <th>Sl.</th>
+                                    <th>Fee Head</th>
+                                    <th>GM / Default Rate (Rs.)</th>
+                                    <th>KA SC/ST Concession Rate (Rs.)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="settings-fee-tbody"></tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top:14px;display:flex;gap:10px;">
+                        <button class="btn btn-primary sms-btn-sm" onclick="saveFeeCircularSettings()">Save Fee Rates to Google Drive</button>
+                        <button class="btn btn-outline sms-btn-sm" onclick="resetDefaultFeeRates()">Reset to 2025-26 Circular Defaults</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 10: PRINCIPAL STAFF ACCOUNTS -->
+            <div id="view-users" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Staff Accounts &amp; Password Control</h2>
+                        <p>Create or reset Admin Desk &amp; Principal logins stored securely in Google Drive.</p>
+                    </div>
+                </div>
+                <div class="sms-panel">
+                    <div class="sms-panel-title"><span>Add / Update Management User</span></div>
+                    <form onsubmit="saveStaffUser(event)" class="sms-form-grid">
+                        <div class="sms-field"><label for="usr-username">Username *</label><input type="text" id="usr-username" placeholder="e.g. clerk1" required></div>
+                        <div class="sms-field"><label for="usr-fullname">Full Name *</label><input type="text" id="usr-fullname" placeholder="Staff Name" required></div>
+                        <div class="sms-field">
+                            <label for="usr-role">Role *</label>
+                            <select id="usr-role">
+                                <option value="ADMIN">ADMIN (Entry Only - Cannot Edit/Delete)</option>
+                                <option value="PRINCIPAL">PRINCIPAL (Full Edit/Delete/Control)</option>
+                            </select>
+                        </div>
+                        <div class="sms-field">
+                            <label for="usr-status">Status</label>
+                            <select id="usr-status">
+                                <option value="ACTIVE">ACTIVE</option>
+                                <option value="DISABLED">DISABLED</option>
+                            </select>
+                        </div>
+                        <div class="sms-field"><label for="usr-password">Password (Required for new / leave blank to keep existing)</label><input type="password" id="usr-password" placeholder="Min 6 characters"></div>
+                        <div class="sms-field" style="justify-content:flex-end;">
+                            <button type="submit" class="btn btn-primary">Save User Account</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="sms-table-scroll sms-panel" style="padding:0;">
+                    <table class="sms-data-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Full Name</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Last Login</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 11: PRINCIPAL AUDIT LOG -->
+            <div id="view-audit" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Immutable Cloud Audit Log</h2>
+                        <p>Every login, student admission, Principal edit, deletion, and backup is recorded.</p>
+                    </div>
+                </div>
+                <div class="sms-table-scroll sms-panel" style="padding:0;">
+                    <table class="sms-data-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Actor</th>
+                                <th>Role</th>
+                                <th>Action</th>
+                                <th>Target</th>
+                                <th>Summary</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 12: PRINCIPAL TRASH BIN -->
+            <div id="view-trash" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Deleted Records (Principal Recovery Bin)</h2>
+                        <p>Soft-deleted student records can be restored or permanently purged by the Principal.</p>
+                    </div>
+                </div>
+                <div class="sms-table-scroll sms-panel" style="padding:0;">
+                    <table class="sms-data-table">
+                        <thead>
+                            <tr>
+                                <th>App No</th>
+                                <th>Candidate Name</th>
+                                <th>Course &amp; Year</th>
+                                <th>Deleted By &amp; Reason</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trash-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+    </div>
+
+    <!-- ====================================================================
+         MODALS: STUDENT DOSSIER & CLOUD DRIVE SETUP
+         ==================================================================== -->
+    <div id="dossier-modal" class="sms-modal-backdrop" onclick="if(event.target===this) closeDossierModal()">
+        <div class="sms-modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border-color);padding-bottom:12px;">
+                <h3 id="dossier-title" style="font-family:var(--font-heading);">Student Dossier</h3>
+                <button class="btn btn-outline sms-btn-sm" onclick="closeDossierModal()"><i class="fas fa-times"></i> Close</button>
+            </div>
+            <div id="dossier-body"></div>
+        </div>
+    </div>
+
+    <div id="cloud-setup-modal" class="sms-modal-backdrop" onclick="if(event.target===this) closeCloudSetupModal()">
+        <div class="sms-modal-card" style="max-width:680px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border-color);padding-bottom:10px;">
+                <h3 style="font-family:var(--font-heading);"><i class="fab fa-google-drive" style="color:#10b981;"></i> Google Drive Cloud Backend Setup</h3>
+                <button class="btn btn-outline sms-btn-sm" onclick="closeCloudSetupModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:14px;">
+                Deploy <code>google-apps-script/Code.gs</code> as a Web App on the College's Google Account (<a href="https://script.google.com" target="_blank" rel="noopener noreferrer" style="color:var(--accent-cyan);text-decoration:underline;">script.google.com</a>) with <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then paste the Web App URL below.
+            </p>
+            <div style="margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="google-apps-script/Code.gs" download="Code.gs" class="btn btn-outline sms-btn-sm">
+                    <i class="fas fa-download"></i> Download Code.gs
+                </a>
+                <a href="google-apps-script/SETUP_GUIDE.md" target="_blank" class="btn btn-outline sms-btn-sm">
+                    <i class="fas fa-book"></i> Open Setup Guide
+                </a>
+            </div>
+            <div class="sms-field" style="margin-bottom:12px;">
+                <label for="setup-gas-url">Google Apps Script Web App URL</label>
+                <input type="url" id="setup-gas-url" placeholder="https://script.google.com/macros/s/.../exec">
+            </div>
+            <div id="setup-test-result" style="font-size:0.82rem;margin-bottom:12px;"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary sms-btn-sm" onclick="testAndSaveCloudUrl()"><i class="fas fa-plug"></i> Test &amp; Save Cloud URL</button>
+                <button class="btn btn-outline sms-btn-sm" onclick="clearSavedCloudUrl()">Reset to Config Default</button>
+            </div>
+            <div style="margin-top:16px;padding:12px;border-radius:10px;background:rgba(37,99,235,0.08);font-size:0.8rem;color:var(--text-secondary);">
+                <strong>Access Policy:</strong> Strictly for authorized Rashtrakavi Kuvempu College of Law management (`PRINCIPAL` &amp; `ADMIN` roles). Contact the Principal for your staff credentials or password reset.
+            </div>
+        </div>
+    </div>
+
+    <script src="sms-config.js"></script>
+    <script src="proformas.js"></script>
+    <script src="sms.js"></script>
+</body>
+</html>

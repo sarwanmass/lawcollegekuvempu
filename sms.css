@@ -1,0 +1,662 @@
+/* ============================================================================
+   RKLC CLOUD STUDENT MANAGEMENT SYSTEM — DEDICATED STYLESHEET
+   Extends style.css design tokens for full-screen management & A3/A4 printing
+   ============================================================================ */
+
+.sms-app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-main);
+    color: var(--text-primary);
+}
+
+/* Login Gate */
+.sms-login-wrapper {
+    min-height: calc(100vh - 140px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.sms-login-card {
+    max-width: 480px;
+    width: 100%;
+    padding: 36px;
+    border-radius: 20px;
+    background: var(--bg-card);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-glow), var(--shadow-soft);
+}
+
+.sms-cloud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    background: rgba(37, 99, 235, 0.08);
+    color: var(--text-primary);
+}
+
+.sms-cloud-pill.connected {
+    border-color: rgba(16, 185, 129, 0.4);
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+}
+
+.sms-cloud-pill.disconnected {
+    border-color: rgba(245, 158, 11, 0.4);
+    background: rgba(245, 158, 11, 0.12);
+    color: #f59e0b;
+}
+
+.sms-role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.sms-role-badge.principal {
+    background: rgba(245, 158, 11, 0.16);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.sms-role-badge.admin {
+    background: rgba(14, 165, 233, 0.15);
+    color: #38bdf8;
+    border: 1px solid rgba(14, 165, 233, 0.4);
+}
+
+/* Console Header */
+.sms-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: var(--bg-card);
+    backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.sms-topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sms-topbar-brand img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+.sms-topbar-title {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.sms-topbar-sub {
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+}
+
+.sms-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Workspace Split */
+.sms-workspace {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    flex: 1;
+    min-height: calc(100vh - 70px);
+}
+
+.sms-sidebar {
+    background: var(--bg-card);
+    border-right: 1px solid var(--border-color);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.sms-nav-group-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    padding: 12px 12px 4px;
+}
+
+.sms-nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+}
+
+.sms-nav-btn i {
+    width: 18px;
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+.sms-nav-btn:hover {
+    background: rgba(37, 99, 235, 0.08);
+    color: var(--text-primary);
+}
+
+.sms-nav-btn.active {
+    background: rgba(37, 99, 235, 0.16);
+    border-color: rgba(37, 99, 235, 0.35);
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.sms-main {
+    padding: 24px 28px 60px;
+    overflow-x: hidden;
+}
+
+.sms-view {
+    display: none;
+}
+
+.sms-view.active {
+    display: block;
+    animation: smsFadeIn 0.25s ease;
+}
+
+@keyframes smsFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.sms-view-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.sms-view-header h2 {
+    font-family: var(--font-heading);
+    font-size: 1.55rem;
+    font-weight: 700;
+}
+
+.sms-view-header p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* Cards & Grids */
+.sms-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.sms-stat-card {
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-soft);
+}
+
+.sms-stat-label {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+}
+
+.sms-stat-value {
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin: 4px 0;
+    color: var(--text-primary);
+}
+
+.sms-stat-sub {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.sms-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-soft);
+}
+
+.sms-panel-title {
+    font-family: var(--font-heading);
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+/* Immutability Notice Banner */
+.sms-lock-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    font-size: 0.86rem;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: var(--text-primary);
+}
+
+.sms-lock-banner i {
+    color: #f59e0b;
+    font-size: 1.15rem;
+}
+
+/* Form Layout */
+.sms-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.sms-form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.sms-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.sms-field label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.sms-field input,
+.sms-field select,
+.sms-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: rgba(15, 23, 42, 0.35);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+[data-theme="light"] .sms-field input,
+[data-theme="light"] .sms-field select,
+[data-theme="light"] .sms-field textarea {
+    background: #ffffff;
+}
+
+.sms-field input:focus,
+.sms-field select:focus,
+.sms-field textarea:focus {
+    border-color: var(--accent-gold);
+}
+
+.sms-uppercase {
+    text-transform: uppercase;
+}
+
+/* Photo Preview Box */
+.sms-photo-box {
+    width: 120px;
+    height: 150px;
+    border: 2px dashed var(--border-color);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.25);
+    text-align: center;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+}
+
+.sms-photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* UniFee Tick Matrix */
+.unifee-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.unifee-table th,
+.unifee-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
+}
+
+.unifee-table th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+}
+
+.unifee-row-unticked {
+    opacity: 0.48;
+}
+
+.unifee-checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: #10b981;
+    cursor: pointer;
+}
+
+.unifee-amount-input {
+    width: 100px !important;
+    padding: 5px 8px !important;
+    text-align: right;
+    font-weight: 700;
+}
+
+.unifee-total-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    margin-top: 14px;
+    border-radius: 12px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+/* Academic Table inside Admission Form */
+.sms-acad-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+.sms-acad-table th,
+.sms-acad-table td {
+    border: 1px solid var(--border-color);
+    padding: 6px 8px;
+}
+
+.sms-acad-table input {
+    padding: 6px 8px !important;
+    font-size: 0.82rem !important;
+}
+
+/* Directory & Proforma Tables */
+.sms-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.sms-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+}
+
+.sms-data-table th,
+.sms-data-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.sms-data-table th {
+    background: rgba(37, 99, 235, 0.1);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.sms-data-table tr:hover td {
+    background: rgba(37, 99, 235, 0.04);
+}
+
+/* Proforma Official Preview Sheet (Clean White Print-Accurate Preview) */
+.proforma-paper-wrap {
+    background: #ffffff;
+    color: #000000;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    overflow-x: auto;
+    font-family: "Times New Roman", Times, serif;
+}
+
+.proforma-sheet-title {
+    text-align: center;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 4px;
+    text-decoration: underline;
+}
+
+.proforma-sheet-sub {
+    text-align: center;
+    font-style: italic;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.proforma-meta-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.proforma-grid-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    color: #000000;
+}
+
+.proforma-grid-table.p2-font14 {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 14px;
+}
+
+.proforma-grid-table th,
+.proforma-grid-table td {
+    border: 1px solid #000000;
+    padding: 4px 5px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.proforma-grid-table th {
+    background: #f1f5f9;
+    font-weight: 700;
+}
+
+.proforma-grid-table td.left {
+    text-align: left;
+}
+
+.proforma-grid-table td.right {
+    text-align: right;
+}
+
+.proforma-section-banner {
+    background: #e2e8f0 !important;
+    font-weight: 700;
+    text-align: left !important;
+    padding-left: 8px !important;
+}
+
+.proforma-footer-sign {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 28px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.proforma-page-break {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 2px dashed #94a3b8;
+}
+
+/* Modal */
+.sms-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(6px);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.sms-modal-backdrop.open {
+    display: flex;
+}
+
+.sms-modal-card {
+    background: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    max-width: 960px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 26px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+}
+
+.sms-btn-sm {
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    border-radius: 8px;
+}
+
+/* Toast Notification */
+.sms-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 2000;
+    padding: 14px 20px;
+    border-radius: 12px;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: smsFadeIn 0.25s ease;
+}
+
+.sms-toast.success { background: #059669; }
+.sms-toast.error { background: #dc2626; }
+.sms-toast.info { background: #2563eb; }
+
+@media (max-width: 960px) {
+    .sms-workspace {
+        grid-template-columns: 1fr;
+    }
+    .sms-sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding: 10px;
+    }
+    .sms-nav-group-label {
+        display: none;
+    }
+    .sms-nav-btn {
+        width: auto;
+        white-space: nowrap;
+    }
+    .sms-form-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}

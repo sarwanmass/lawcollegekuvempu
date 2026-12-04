@@ -488,26 +488,6 @@
 
                         <div class="sms-form-grid" style="margin-bottom:14px;">
                             <div class="sms-field">
-                                <label for="stu-qual-exam">Qualifying Examination Passed (e.g. B.A / B.Com / B.Sc / II PUC)</label>
-                                <input type="text" id="stu-qual-exam" placeholder="B.A / B.Com / B.Sc / B.B.A / B.C.A / II PUC">
-                            </div>
-                            <div class="sms-field">
-                                <label for="stu-qual-board">Name of Qualifying Board / University</label>
-                                <input type="text" id="stu-qual-board" placeholder="e.g. Bangalore University / Dept of PU Education">
-                            </div>
-                            <div class="sms-field">
-                                <label for="stu-qual-obtained">Qualifying Total Marks Obtained</label>
-                                <input type="number" step="0.01" id="stu-qual-obtained" oninput="calcQualifyingPct()">
-                            </div>
-                            <div class="sms-field">
-                                <label for="stu-qual-max">Qualifying Maximum Marks</label>
-                                <input type="number" step="0.01" id="stu-qual-max" oninput="calcQualifyingPct()">
-                            </div>
-                            <div class="sms-field">
-                                <label for="stu-qual-pct">% of Marks Secured (Auto)</label>
-                                <input type="text" id="stu-qual-pct" readonly>
-                            </div>
-                            <div class="sms-field">
                                 <label for="stu-elig-board-type">Eligibility Fee Applicability</label>
                                 <select id="stu-elig-board-type" onchange="onFeeDriversChanged()">
                                     <option value="NONE">None / Not Applicable</option>
@@ -548,6 +528,32 @@
                                 <div class="sms-field">
                                     <label for="stu-transfer-perm">Admission Transfer KSLU Permission Letter No. &amp; Date</label>
                                     <input type="text" id="stu-transfer-perm" placeholder="If transfer admission">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Auto-Computed Qualifying Summary (Visible Above Table) -->
+                        <div id="qualifying-auto-summary" style="margin-bottom:14px;padding:14px 16px;border-radius:12px;background:rgba(14,165,233,0.1);border:1px solid rgba(14,165,233,0.35);">
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                                <span style="font-size:0.86rem;"><i class="fas fa-calculator" style="color:var(--accent-cyan);"></i> <strong>Proforma-2 Qualifying Auto-Sync:</strong> Enter marks once below (entering Semester I–VIII marks auto-totals into Graduation *03).</span>
+                                <span id="qualifying-summary-values" style="font-weight:700;font-size:0.84rem;color:var(--accent-cyan);">—</span>
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+                                <div style="padding:8px 10px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border-color);">
+                                    <div style="font-size:0.7rem;color:var(--text-secondary);text-transform:uppercase;">Qualifying Exam &amp; Board</div>
+                                    <div id="qual-box-exam" style="font-weight:700;font-size:0.88rem;">—</div>
+                                </div>
+                                <div style="padding:8px 10px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border-color);">
+                                    <div style="font-size:0.7rem;color:var(--text-secondary);text-transform:uppercase;">Obtained Score (Auto)</div>
+                                    <div id="qual-box-obt" style="font-weight:800;font-size:1.05rem;color:#10b981;">0</div>
+                                </div>
+                                <div style="padding:8px 10px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border-color);">
+                                    <div style="font-size:0.7rem;color:var(--text-secondary);text-transform:uppercase;">Total / Max Score (Auto)</div>
+                                    <div id="qual-box-max" style="font-weight:800;font-size:1.05rem;">0</div>
+                                </div>
+                                <div style="padding:8px 10px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border-color);">
+                                    <div style="font-size:0.7rem;color:var(--text-secondary);text-transform:uppercase;">Total Percentage (Auto)</div>
+                                    <div id="qual-box-pct" style="font-weight:800;font-size:1.05rem;color:var(--accent-cyan);">0%</div>
                                 </div>
                             </div>
                         </div>

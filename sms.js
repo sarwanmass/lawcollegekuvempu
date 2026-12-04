@@ -590,25 +590,66 @@ function buildAcademicRowsTable(existingRows) {
         sl: t.sl, qualification: t.label, board: '', year: '', obtained: '', max: '', pct: ''
     }));
     tbody.innerHTML = rows.map((r, i) => `
-        <tr>
+        <tr ${i === 2 ? 'style="background:rgba(14,165,233,0.12);font-weight:700;"' : ''}>
             <td style="text-align:center;">${escapeHtml(r.sl)}</td>
-            <td><input type="text" class="acad-qual" value="${escapeHtml(r.qualification)}"></td>
-            <td><input type="text" class="acad-board" value="${escapeHtml(r.board || '')}" placeholder="Board / University"></td>
-            <td><input type="text" class="acad-year" value="${escapeHtml(r.year || '')}" placeholder="YYYY"></td>
+            <td><input type="text" class="acad-qual" value="${escapeHtml(r.qualification)}" oninput="syncQualifyingFromAcadTable()"></td>
+            <td><input type="text" class="acad-board" value="${escapeHtml(r.board || '')}" placeholder="Board / University" oninput="syncQualifyingFromAcadTable()"></td>
+            <td><input type="text" class="acad-year" value="${escapeHtml(r.year || '')}" placeholder="YYYY" oninput="syncQualifyingFromAcadTable()"></td>
             <td><input type="number" step="0.01" class="acad-obt" value="${escapeHtml(String(r.obtained || ''))}" oninput="recalcAcadRow(${i})"></td>
             <td><input type="number" step="0.01" class="acad-max" value="${escapeHtml(String(r.max || ''))}" oninput="recalcAcadRow(${i})"></td>
             <td><input type="text" class="acad-pct" value="${escapeHtml(String(r.pct || ''))}" readonly></td>
         </tr>
     `).join('');
+    syncQualifyingFromAcadTable();
 }
 
 window.recalcAcadRow = function (idx) {
-    const tr = document.querySelectorAll('#acad-rows-tbody tr')[idx];
+    const allRows = document.querySelectorAll('#acad-rows-tbody tr');
+    const tr = allRows[idx];
     if (!tr) return;
     const obt = parseFloat(tr.querySelector('.acad-obt').value);
     const max = parseFloat(tr.querySelector('.acad-max').value);
     const pctEl = tr.querySelector('.acad-pct');
     pctEl.value = (max > 0 && !isNaN(obt)) ? ((obt / max) * 100).toFixed(2) : '';
+
+    // If any semester row (index >= 3) changed, auto-sum semesters into Graduation (*03, index 2)
+    if (idx >= 3 && allRows[2]) {
+        let semObtTotal = 0;
+        let semMaxTotal = 0;
+        let hasSemMarks = false;
+        let firstSemBoard = '';
+        let lastSemYear = '';
+
+        for (let i = 3; i < allRows.length; i++) {
+            const r = allRows[i];
+            const sObt = parseFloat(r.querySelector('.acad-obt').value);
+            const sMax = parseFloat(r.querySelector('.acad-max').value);
+            const sBoard = r.querySelector('.acad-board').value.trim();
+            const sYear = r.querySelector('.acad-year').value.trim();
+            if (!isNaN(sObt) || !isNaN(sMax)) {
+                hasSemMarks = true;
+                semObtTotal += isNaN(sObt) ? 0 : sObt;
+                semMaxTotal += isNaN(sMax) ? 0 : sMax;
+            }
+            if (sBoard && !firstSemBoard) firstSemBoard = sBoard;
+            if (sYear) lastSemYear = sYear;
+        }
+
+        const gradRow = allRows[2];
+        if (hasSemMarks) {
+            gradRow.querySelector('.acad-obt').value = semObtTotal ? Number(semObtTotal.toFixed(2)) : '';
+            gradRow.querySelector('.acad-max').value = semMaxTotal ? Number(semMaxTotal.toFixed(2)) : '';
+            gradRow.querySelector('.acad-pct').value = semMaxTotal > 0 ? ((semObtTotal / semMaxTotal) * 100).toFixed(2) : '';
+            if (firstSemBoard && !gradRow.querySelector('.acad-board').value.trim()) {
+                gradRow.querySelector('.acad-board').value = firstSemBoard;
+            }
+            if (lastSemYear && !gradRow.querySelector('.acad-year').value.trim()) {
+                gradRow.querySelector('.acad-year').value = lastSemYear;
+            }
+        }
+    }
+
+    syncQualifyingFromAcadTable();
 };
 
 function readAcademicRowsTable() {
@@ -627,10 +668,42 @@ function readAcademicRowsTable() {
     return rows;
 }
 
-window.calcQualifyingPct = function () {
-    const obt = parseFloat(document.getElementById('stu-qual-obtained').value);
-    const max = parseFloat(document.getElementById('stu-qual-max').value);
-    document.getElementById('stu-qual-pct').value = (max > 0 && !isNaN(obt)) ? ((obt / max) * 100).toFixed(2) : '';
+window.syncQualifyingFromAcadTable = function () {
+    const rows = readAcademicRowsTable();
+    const courseEl = document.getElementById('stu-course');
+    const isFiveYear = courseEl && String(courseEl.value || '').startsWith('5-Year');
+    // 5-Year LL.B qualifies on II PUC (row index 1); 3-Year LL.B qualifies on Graduation (row index 2)
+    const targetRow = rows[isFiveYear ? 1 : 2] || rows[2] || rows[1] || {};
+    const summaryEl = document.getElementById('qualifying-summary-values');
+    const boxExam = document.getElementById('qual-box-exam');
+    const boxObt = document.getElementById('qual-box-obt');
+    const boxMax = document.getElementById('qual-box-max');
+    const boxPct = document.getElementById('qual-box-pct');
+
+    const qualData = {
+        qualifying_exam_name: targetRow.qualification || '',
+        qualifying_board_university: targetRow.board || '',
+        qualifying_marks_obtained: targetRow.obtained || '',
+        qualifying_marks_max: targetRow.max || '',
+        qualifying_percentage: targetRow.pct || ''
+    };
+    SMS_STATE.computedQualifying = qualData;
+
+    if (boxExam) boxExam.textContent = `${qualData.qualifying_exam_name || '—'}${qualData.qualifying_board_university ? ' (' + qualData.qualifying_board_university + ')' : ''}`;
+    if (boxObt) boxObt.textContent = qualData.qualifying_marks_obtained || '0';
+    if (boxMax) boxMax.textContent = qualData.qualifying_marks_max || '0';
+    if (boxPct) boxPct.textContent = qualData.qualifying_percentage ? `${qualData.qualifying_percentage}%` : '0%';
+
+    if (summaryEl) {
+        if (qualData.qualifying_marks_obtained || qualData.qualifying_marks_max || qualData.qualifying_percentage) {
+            summaryEl.textContent = `${qualData.qualifying_exam_name} | ${qualData.qualifying_board_university || 'University/Board'} | ${qualData.qualifying_marks_obtained || 0} / ${qualData.qualifying_marks_max || 0} (${qualData.qualifying_percentage || 0}%)`;
+        } else {
+            summaryEl.textContent = isFiveYear
+                ? 'Auto-linked to Row 02 (II PUC / +2)'
+                : 'Auto-linked to Row *03 (Graduation / Sem I–VIII)';
+        }
+    }
+    return qualData;
 };
 
 window.onStudyYearOrTypeChanged = function () {
@@ -663,6 +736,7 @@ window.onDomicileChanged = function () {
 
 window.onFeeDriversChanged = function () {
     autoTickUniFeeByProfile();
+    syncQualifyingFromAcadTable();
 };
 
 window.copyPresentToPermanent = function () {
@@ -758,6 +832,7 @@ window.submitStudentForm = async function (event) {
     }
 
     const totals = recalcUniFeeTotals();
+    const qualSummary = syncQualifyingFromAcadTable();
     const profile = getCollegeProfile();
 
     const studentObj = {
@@ -798,11 +873,11 @@ window.submitStudentForm = async function (event) {
         pwd_cert_details: document.getElementById('stu-pwd-details').value.trim(),
         eligibility_cert_no: document.getElementById('stu-elig-no').value.trim(),
         eligibility_cert_date: formatDateDMY(document.getElementById('stu-elig-date').value),
-        qualifying_exam_name: document.getElementById('stu-qual-exam').value.trim(),
-        qualifying_board_university: document.getElementById('stu-qual-board').value.trim(),
-        qualifying_marks_obtained: document.getElementById('stu-qual-obtained').value.trim(),
-        qualifying_marks_max: document.getElementById('stu-qual-max').value.trim(),
-        qualifying_percentage: document.getElementById('stu-qual-pct').value.trim(),
+        qualifying_exam_name: qualSummary.qualifying_exam_name,
+        qualifying_board_university: qualSummary.qualifying_board_university,
+        qualifying_marks_obtained: qualSummary.qualifying_marks_obtained,
+        qualifying_marks_max: qualSummary.qualifying_marks_max,
+        qualifying_percentage: qualSummary.qualifying_percentage,
         academic_details: readAcademicRowsTable(),
         prev_sem_odd_passed: document.getElementById('stu-sem-odd').value.trim(),
         prev_sem_even_passed: document.getElementById('stu-sem-even').value.trim(),
@@ -1188,11 +1263,6 @@ window.startPrincipalEdit = function (id) {
     document.getElementById('stu-pwd-details').value = s.pwd_cert_details || '';
     document.getElementById('stu-elig-no').value = s.eligibility_cert_no || '';
     document.getElementById('stu-elig-date').value = toInputDateYMD(s.eligibility_cert_date);
-    document.getElementById('stu-qual-exam').value = s.qualifying_exam_name || '';
-    document.getElementById('stu-qual-board').value = s.qualifying_board_university || '';
-    document.getElementById('stu-qual-obtained').value = s.qualifying_marks_obtained || '';
-    document.getElementById('stu-qual-max').value = s.qualifying_marks_max || '';
-    document.getElementById('stu-qual-pct').value = s.qualifying_percentage || '';
     document.getElementById('stu-sem-odd').value = s.prev_sem_odd_passed || '';
     document.getElementById('stu-sem-even').value = s.prev_sem_even_passed || '';
     document.getElementById('stu-promo-elig').value = s.promotional_eligibility || 'Yes';
@@ -1221,7 +1291,18 @@ window.startPrincipalEdit = function (id) {
     document.getElementById('stu-challan-ref').value = s.challan_ref_no || '';
     document.getElementById('stu-office-remarks').value = s.office_remarks || '';
 
-    buildAcademicRowsTable(s.academic_details || []);
+    const acadRows = Array.isArray(s.academic_details) && s.academic_details.length
+        ? s.academic_details.map(r => Object.assign({}, r))
+        : ACAD_ROW_TEMPLATES.map(t => ({ sl: t.sl, qualification: t.label, board: '', year: '', obtained: '', max: '', pct: '' }));
+    const targetIdx = String(s.course || '').startsWith('5-Year') ? 1 : 2;
+    if (acadRows[targetIdx] && !acadRows[targetIdx].obtained && s.qualifying_marks_obtained) {
+        acadRows[targetIdx].qualification = s.qualifying_exam_name || acadRows[targetIdx].qualification;
+        acadRows[targetIdx].board = s.qualifying_board_university || acadRows[targetIdx].board;
+        acadRows[targetIdx].obtained = s.qualifying_marks_obtained || '';
+        acadRows[targetIdx].max = s.qualifying_marks_max || '';
+        acadRows[targetIdx].pct = s.qualifying_percentage || '';
+    }
+    buildAcademicRowsTable(acadRows);
     document.getElementById('foreign-student-fields').style.display = s.domicile_type === 'FOREIGN' ? 'block' : 'none';
     document.getElementById('subsequent-year-fields').style.display = (String(s.study_year) !== '1' || s.admission_type !== 'FRESH') ? 'block' : 'none';
 
@@ -1543,7 +1624,9 @@ window.convertEnquiryToAdmission = function (origIdx) {
     document.getElementById('stu-name').value = String(eq.name || '').toUpperCase();
     document.getElementById('stu-mobile').value = eq.phone || '';
     document.getElementById('stu-email').value = eq.email || '';
-    document.getElementById('stu-qual-pct').value = eq.marks || '';
+    const gradPctEl = document.querySelectorAll('#acad-rows-tbody tr')[2]?.querySelector('.acad-pct');
+    if (gradPctEl && eq.marks) gradPctEl.value = eq.marks;
+    syncQualifyingFromAcadTable();
     const catMap = { 'General': 'GM', 'SC': 'SC-A', 'ST': 'ST', 'OBC': '2A' };
     if (catMap[eq.category]) document.getElementById('stu-category').value = catMap[eq.category];
     autoTickUniFeeByProfile();

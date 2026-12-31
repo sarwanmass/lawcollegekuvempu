@@ -278,20 +278,20 @@
 
         return `
         <div class="rklc-id-card" style="width:2.125in;height:3.375in;box-sizing:border-box;background:#ffffff;border:1.5px solid #1d4ed8;border-radius:8px;overflow:hidden;box-shadow:0 6px 18px rgba(5,9,20,0.22);font-family:'Inter',-apple-system,sans-serif;text-align:left;break-inside:avoid;page-break-inside:avoid;color:#0f172a;display:flex;flex-direction:column;justify-content:space-between;">
-            <!-- Top Header: Large Centered Emblem Above Two-Line Title -->
-            <div style="background:linear-gradient(135deg,#050914 0%,#0d1e38 100%);color:#ffffff;padding:4px 5px 3.5px;border-bottom:2px solid #2563eb;text-align:center;">
+            <!-- Top Header: Larger 48px Emblem + Two-Line Title + Spaced Recognition & Address -->
+            <div style="background:linear-gradient(135deg,#050914 0%,#0d1e38 100%);color:#ffffff;padding:5px 6px 5px;border-bottom:2px solid #2563eb;text-align:center;">
                 <img src="assets/images/branding/college_emblem.png" alt="RKLC Emblem"
-                     style="width:44px;height:44px;border-radius:50%;background:#ffffff;padding:1.5px;border:1.5px solid #2563eb;box-shadow:0 0 8px rgba(212,175,55,0.8);object-fit:contain;display:block;margin:0 auto 2px;" />
-                <div style="font-family:'Outfit',sans-serif;font-size:8.4px;font-weight:800;letter-spacing:0.04em;color:#ffffff;line-height:1.1;text-align:center;">
+                     style="width:48px;height:48px;border-radius:50%;background:#ffffff;border:1.5px solid #fbbf24;box-shadow:0 0 10px rgba(212,175,55,0.85);object-fit:contain;display:block;margin:0 auto 3px;" />
+                <div style="font-family:'Outfit',sans-serif;font-size:8.6px;font-weight:800;letter-spacing:0.04em;color:#ffffff;line-height:1.12;text-align:center;">
                     RASHTRAKAVI KUVEMPU
                 </div>
-                <div style="font-family:'Outfit',sans-serif;font-size:8.4px;font-weight:800;letter-spacing:0.05em;color:#fde68a;line-height:1.1;text-align:center;">
+                <div style="font-family:'Outfit',sans-serif;font-size:8.6px;font-weight:800;letter-spacing:0.05em;color:#fde68a;line-height:1.12;text-align:center;margin-bottom:2.5px;">
                     COLLEGE OF LAW
                 </div>
-                <div style="font-size:4.5px;color:#93c5fd;margin-top:1.5px;line-height:1.12;text-align:center;">
+                <div style="font-size:4.7px;color:#93c5fd;margin-top:2px;line-height:1.25;text-align:center;">
                     ${escapeHtml(d.collegeSubtitle)}
                 </div>
-                <div style="font-size:4.5px;color:#e2d1b9;margin-top:1px;line-height:1.12;text-align:center;">
+                <div style="font-size:4.7px;color:#e2d1b9;margin-top:2px;line-height:1.25;text-align:center;">
                     ${escapeHtml(d.collegeAddress)} &bull; Ph: 9886129222
                 </div>
             </div>
@@ -302,45 +302,45 @@
             </div>
 
             <!-- Centered Framed Portrait Photo -->
-            <div style="padding:2.5px 6px;display:flex;justify-content:center;background:#ffffff;">
-                <div style="width:52px;height:58px;border:1.2px solid #0f172a;border-radius:3px;overflow:hidden;background:#f8fafc;display:flex;align-items:center;justify-content:center;">
+            <div style="padding:2px 6px;display:flex;justify-content:center;background:#ffffff;">
+                <div style="width:46px;height:52px;border:1.2px solid #0f172a;border-radius:3px;overflow:hidden;background:#f8fafc;display:flex;align-items:center;justify-content:center;">
                     ${d.photoUrl
                         ? `<img src="${escapeHtml(d.photoUrl)}" alt="${escapeHtml(d.fullName)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" style="width:100%;height:100%;object-fit:cover;" />
-                           <div style="display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;color:#1e3a8a;font-weight:800;font-size:15px;">${escapeHtml(d.initials)}<span style="font-size:5px;color:#64748b;margin-top:1px;">PHOTO</span></div>`
-                        : `<div style="display:flex;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;color:#1e3a8a;font-weight:800;font-size:15px;">${escapeHtml(d.initials)}<span style="font-size:5px;color:#64748b;margin-top:1px;">PHOTO</span></div>`
+                           <div style="display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;color:#1e3a8a;font-weight:800;font-size:14px;">${escapeHtml(d.initials)}<span style="font-size:5px;color:#64748b;margin-top:1px;">PHOTO</span></div>`
+                        : `<div style="display:flex;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;color:#1e3a8a;font-weight:800;font-size:14px;">${escapeHtml(d.initials)}<span style="font-size:5px;color:#64748b;margin-top:1px;">PHOTO</span></div>`
                     }
                 </div>
             </div>
 
             <!-- Royal Blue Highlight Banner: Name centered (plus Designation directly for Faculty) -->
-            <div style="background:linear-gradient(135deg,#1d4ed8 0%,#0f3d91 100%);color:#ffffff;padding:3px 6px;text-align:center;border-top:1.5px solid #93c5fd;">
-                <div style="font-family:'Outfit',sans-serif;font-size:8.4px;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            <div style="background:linear-gradient(135deg,#1d4ed8 0%,#0f3d91 100%);color:#ffffff;padding:2.5px 6px;text-align:center;border-top:1.5px solid #93c5fd;">
+                <div style="font-family:'Outfit',sans-serif;font-size:8.2px;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                     ${escapeHtml(d.fullName)}
                 </div>
                 ${!d.isStudent ? `
-                <div style="margin-top:1px;font-size:6.8px;font-weight:700;color:#e0f2fe;line-height:1.15;">
+                <div style="margin-top:1px;font-size:6.6px;font-weight:700;color:#e0f2fe;line-height:1.15;">
                     ${escapeHtml(record.designation || 'Faculty')}
                 </div>` : ''}
             </div>
 
-            <!-- Left-Aligned Single-Side Details Block (Full Width, Balanced Spacing, No Dead Empty Space) -->
-            <div style="padding:3px 6px 2px;display:grid;grid-template-columns:38px 1fr;gap:2.5px 4px;font-size:6.3px;line-height:1.25;text-align:left;background:#ffffff;flex:1;align-content:space-evenly;">
+            <!-- Left-Aligned Single-Side Details Block (Larger Text, Generous Line Spacing, No Empty Gap) -->
+            <div style="padding:3px 6px 2px;display:grid;grid-template-columns:41px 1fr;gap:3px 4px;font-size:6.7px;line-height:1.34;text-align:left;background:#ffffff;flex:1;align-content:space-evenly;">
                 ${detailsGridHtml}
             </div>
 
             <!-- Principal Green Signature Row -->
-            <div style="padding:1px 6px 1.5px;display:flex;justify-content:space-between;align-items:flex-end;font-size:5.2px;color:#475569;text-align:left;">
+            <div style="padding:1px 6px 1px;display:flex;justify-content:space-between;align-items:flex-end;font-size:5.2px;color:#475569;text-align:left;">
                 <span>${d.isStudent ? `Batch ${d.validityInfo.startYear} (${d.validityInfo.duration}-Yr)` : (record.bar_council_no ? `BCI: ${escapeHtml(record.bar_council_no)}` : 'Authorized Staff')}</span>
                 <div style="text-align:center;">
                     <img src="assets/images/branding/principal_signature.png" alt="Principal Signature"
-                         style="height:16px;width:auto;display:block;margin:0 auto 1px;" />
+                         style="height:15px;width:auto;display:block;margin:0 auto 1px;" />
                     <div style="border-top:0.8px solid #64748b;padding-top:1px;font-weight:700;color:#0f172a;font-size:5.4px;">Principal</div>
                 </div>
             </div>
 
             <!-- Full-Width Code 128 Barcode -->
             <div style="background:#f8fafc;border-top:1px dashed #cbd5e1;padding:2px 6px 1.5px;">
-                ${encodeCode128BSvg(d.barcodeVal, 15, d.barcodeVal)}
+                ${encodeCode128BSvg(d.barcodeVal, 14, d.barcodeVal)}
             </div>
         </div>`;
     }
@@ -415,6 +415,8 @@
 
         ctx.save();
         ctx.translate(ox, oy);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
 
         const rad = 8 * s;
         drawRoundRectPath(ctx, 0, 0, cw, ch, rad);
@@ -423,8 +425,8 @@
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, cw, ch);
 
-        // 1. Top Navy Header (large 44px centered emblem above 2-line title + subtitle + address)
-        const hdrH = 81 * s;
+        // 1. Top Navy Header (taller 102*s so 48px logo, 2-line title, recognition, and address NEVER overlap)
+        const hdrH = 102 * s;
         const grad = ctx.createLinearGradient(0, 0, cw, hdrH);
         grad.addColorStop(0, '#050914');
         grad.addColorStop(1, '#0d1e38');
@@ -433,44 +435,46 @@
         ctx.fillStyle = '#2563eb';
         ctx.fillRect(0, hdrH - 2 * s, cw, 2 * s);
 
-        const embSize = 44 * s;
+        const embSize = 48 * s;
         const embX = (cw - embSize) / 2;
-        const embY = 3.5 * s;
+        const embY = 4 * s;
         ctx.save();
         ctx.beginPath();
         ctx.arc(embX + embSize / 2, embY + embSize / 2, embSize / 2, 0, Math.PI * 2);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
-        ctx.lineWidth = 1.5 * s;
-        ctx.strokeStyle = '#2563eb';
-        ctx.stroke();
         ctx.clip();
         if (emblemImg) {
-            ctx.drawImage(emblemImg, embX + 1.5 * s, embY + 1.5 * s, embSize - 3 * s, embSize - 3 * s);
+            ctx.drawImage(emblemImg, embX, embY, embSize, embSize);
         }
         ctx.restore();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.4 * s;
+        ctx.beginPath();
+        ctx.arc(embX + embSize / 2, embY + embSize / 2, embSize / 2, 0, Math.PI * 2);
+        ctx.stroke();
 
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 ${8.3 * s}px Outfit, Arial, sans-serif`;
-        ctx.fillText('RASHTRAKAVI KUVEMPU', cw / 2, embY + embSize + 2 * s, cw - 8 * s);
+        ctx.font = `800 ${8.5 * s}px Outfit, Arial, sans-serif`;
+        ctx.fillText('RASHTRAKAVI KUVEMPU', cw / 2, embY + embSize + 3 * s, cw - 8 * s);
 
         ctx.fillStyle = '#fde68a';
-        ctx.font = `800 ${8.3 * s}px Outfit, Arial, sans-serif`;
-        ctx.fillText('COLLEGE OF LAW', cw / 2, embY + embSize + 11 * s, cw - 8 * s);
+        ctx.font = `800 ${8.5 * s}px Outfit, Arial, sans-serif`;
+        ctx.fillText('COLLEGE OF LAW', cw / 2, embY + embSize + 13 * s, cw - 8 * s);
 
         ctx.fillStyle = '#93c5fd';
-        ctx.font = `600 ${4.4 * s}px Inter, Arial, sans-serif`;
-        drawWrappedLines(ctx, d.collegeSubtitle, cw / 2, embY + embSize + 20.5 * s, cw - 8 * s, 5 * s, 2);
+        ctx.font = `600 ${4.6 * s}px Inter, Arial, sans-serif`;
+        const recEndY = drawWrappedLines(ctx, d.collegeSubtitle, cw / 2, embY + embSize + 24 * s, cw - 10 * s, 5.8 * s, 2);
 
         ctx.fillStyle = '#e2d1b9';
-        ctx.font = `500 ${4.4 * s}px Inter, Arial, sans-serif`;
-        ctx.fillText(`${d.collegeAddress} • Ph: 9886129222`, cw / 2, hdrH - 7 * s, cw - 8 * s);
+        ctx.font = `500 ${4.6 * s}px Inter, Arial, sans-serif`;
+        drawWrappedLines(ctx, `${d.collegeAddress} • Ph: 9886129222`, cw / 2, recEndY + 2 * s, cw - 10 * s, 5.8 * s, 2);
 
         // 2. Card Type Strip
         const stripY = hdrH;
-        const stripH = 11.5 * s;
+        const stripH = 11 * s;
         ctx.fillStyle = '#f1f5f9';
         ctx.fillRect(0, stripY, cw, stripH);
         ctx.fillStyle = '#1e3a8a';
@@ -478,8 +482,8 @@
         ctx.fillText(d.isStudent ? 'STUDENT ID CARD' : 'FACULTY IDENTITY CARD', cw / 2, stripY + 2.5 * s);
 
         // 3. Centered Framed Portrait Photo
-        const photoW = 52 * s;
-        const photoH = 58 * s;
+        const photoW = 46 * s;
+        const photoH = 52 * s;
         const photoX = (cw - photoW) / 2;
         const photoY = stripY + stripH + 2.5 * s;
         ctx.fillStyle = '#f8fafc';
@@ -496,11 +500,11 @@
             ctx.restore();
         } else {
             ctx.fillStyle = '#1e3a8a';
-            ctx.font = `800 ${15 * s}px Outfit, Arial, sans-serif`;
-            ctx.fillText(d.initials, cw / 2, photoY + 17 * s);
+            ctx.font = `800 ${14 * s}px Outfit, Arial, sans-serif`;
+            ctx.fillText(d.initials, cw / 2, photoY + 15 * s);
             ctx.fillStyle = '#64748b';
             ctx.font = `600 ${5 * s}px Inter, Arial, sans-serif`;
-            ctx.fillText('PHOTO', cw / 2, photoY + 36 * s);
+            ctx.fillText('PHOTO', cw / 2, photoY + 33 * s);
         }
         ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 1.2 * s;
@@ -508,7 +512,7 @@
 
         // 4. Royal Blue Highlight Banner (Name centered; plus Designation directly for Faculty)
         const banY = photoY + photoH + 2.5 * s;
-        const banH = (d.isStudent ? 18 : 26) * s;
+        const banH = (d.isStudent ? 17 : 25) * s;
         const bGrad = ctx.createLinearGradient(0, banY, cw, banY + banH);
         bGrad.addColorStop(0, '#1d4ed8');
         bGrad.addColorStop(1, '#0f3d91');
@@ -519,16 +523,16 @@
 
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 ${8.3 * s}px Outfit, Arial, sans-serif`;
-        ctx.fillText(d.fullName.toUpperCase(), cw / 2, banY + 4.5 * s, cw - 10 * s);
+        ctx.font = `800 ${8.2 * s}px Outfit, Arial, sans-serif`;
+        ctx.fillText(d.fullName.toUpperCase(), cw / 2, banY + 4 * s, cw - 10 * s);
 
         if (!d.isStudent) {
             ctx.fillStyle = '#e0f2fe';
-            ctx.font = `700 ${6.6 * s}px Inter, Arial, sans-serif`;
-            ctx.fillText(record.designation || 'Faculty', cw / 2, banY + 14.5 * s, cw - 10 * s);
+            ctx.font = `700 ${6.5 * s}px Inter, Arial, sans-serif`;
+            ctx.fillText(record.designation || 'Faculty', cw / 2, banY + 14 * s, cw - 10 * s);
         }
 
-        // 5. Left-Aligned Details Block Below (Balanced spacing + full horizontal width)
+        // 5. Left-Aligned Details Block Below (Larger 6.6*s font, larger lineHeight 8.8*s, evenly distributed!)
         const rows = d.isStudent
             ? [
                 ['Roll No', d.idNumber],
@@ -551,20 +555,20 @@
                 ['Contact', d.contactPhone]
               ];
 
-        const bcAreaH = 24 * s;
+        const bcAreaH = 23 * s;
         const bcY = ch - bcAreaH;
-        const sigRowY = bcY - 22 * s;
+        const sigRowY = bcY - 21 * s;
 
         const detailsTopY = banY + banH + 3.5 * s;
         const detailsAvailH = sigRowY - detailsTopY - 2 * s;
         const lblX = 6 * s;
-        const valX = 43 * s;
+        const valX = 46 * s;
         const valMaxW = cw - valX - 5 * s;
-        const lineH = 7.4 * s;
+        const fontSize = 6.6 * s;
+        const lineH = 8.6 * s;
 
-        // Pre-measure total lines so we distribute spacing evenly without dead bottom gap
         const rowBlocks = rows.map(([lbl, val]) => {
-            ctx.font = `${lbl === 'Roll No' || lbl === 'Emp. ID' || lbl === 'Valid Till' || lbl === 'Contact' ? '700' : '500'} ${6.1 * s}px Inter, Arial, sans-serif`;
+            ctx.font = `${lbl === 'Roll No' || lbl === 'Emp. ID' || lbl === 'Valid Till' || lbl === 'Contact' ? '700' : '500'} ${fontSize}px Inter, Arial, sans-serif`;
             const words = String(val || '').split(/\s+/);
             let line = '';
             let lines = 1;
@@ -577,21 +581,21 @@
                     line = test;
                 }
             }
-            const clampedLines = Math.min(lines, (lbl === 'Present' || lbl === 'Perm.' || lbl === 'Address') ? 4 : 2);
+            const clampedLines = Math.min(lines, (lbl === 'Present' || lbl === 'Perm.' || lbl === 'Address') ? 3 : 2);
             return { lbl, val, lines: clampedLines };
         });
 
         const totalLinesH = rowBlocks.reduce((acc, b) => acc + b.lines * lineH, 0);
-        const rowGap = Math.max(1 * s, Math.min(4 * s, (detailsAvailH - totalLinesH) / Math.max(1, rowBlocks.length)));
+        const rowGap = Math.max(1 * s, (detailsAvailH - totalLinesH) / Math.max(1, rowBlocks.length - 1));
 
-        let curY = detailsTopY + Math.max(0, (detailsAvailH - (totalLinesH + rowGap * (rowBlocks.length - 1))) / 2);
+        let curY = detailsTopY;
         ctx.textAlign = 'left';
         rowBlocks.forEach(({ lbl, val, lines }) => {
             ctx.fillStyle = '#475569';
-            ctx.font = `700 ${6.1 * s}px Inter, Arial, sans-serif`;
+            ctx.font = `700 ${fontSize}px Inter, Arial, sans-serif`;
             ctx.fillText(`${lbl}:`, lblX, curY);
             ctx.fillStyle = lbl === 'Valid Till' ? '#b91c1c' : '#0f172a';
-            ctx.font = `${lbl === 'Roll No' || lbl === 'Emp. ID' || lbl === 'Valid Till' || lbl === 'Contact' ? '700' : '500'} ${6.1 * s}px Inter, Arial, sans-serif`;
+            ctx.font = `${lbl === 'Roll No' || lbl === 'Emp. ID' || lbl === 'Valid Till' || lbl === 'Contact' ? '700' : '500'} ${fontSize}px Inter, Arial, sans-serif`;
             curY = drawWrappedLines(ctx, val, valX, curY, valMaxW, lineH, lines);
             curY += rowGap;
         });
@@ -828,8 +832,9 @@
 
     async function downloadIdCardsJpeg({ mode = 'STUDENT', records = [], collegeProfile = {}, barcodeMode = 'FULL', customValidTill = '', sheetType = 'SINGLE' }) {
         if (!records || records.length === 0) return { count: 0 };
+        const dpi = sheetType === 'SINGLE' ? 600 : 300;
         const { preset, outPages } = await renderSheetPagesToJpegBytes({
-            mode, records, collegeProfile, barcodeMode, customValidTill, sheetType, dpi: 300
+            mode, records, collegeProfile, barcodeMode, customValidTill, sheetType, dpi
         });
 
         for (let i = 0; i < outPages.length; i++) {
@@ -850,8 +855,8 @@
 
     async function downloadIdCardsPdf({ mode = 'STUDENT', records = [], collegeProfile = {}, barcodeMode = 'FULL', customValidTill = '', sheetType = 'A4' }) {
         if (!records || records.length === 0) return { count: 0 };
-        // Use 240 DPI for multi-page sheet PDFs so memory stays crisp & fast, 300 DPI for single
-        const dpi = sheetType === 'SINGLE' ? 300 : 240;
+        // 600 DPI for crisp individual cards, 300 DPI for A4, 240 DPI for 12x18 sheets
+        const dpi = sheetType === 'SINGLE' ? 600 : (sheetType === 'A4' ? 300 : 240);
         const { preset, outPages } = await renderSheetPagesToJpegBytes({
             mode, records, collegeProfile, barcodeMode, customValidTill, sheetType, dpi
         });

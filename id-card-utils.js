@@ -251,7 +251,7 @@
                 ...(d.permAddr
                     ? [
                         ['Present', escapeHtml(d.presentAddr)],
-                        ['Permanent', escapeHtml(d.permAddr)]
+                        ['Perm.', escapeHtml(d.permAddr)]
                       ]
                     : [['Address', escapeHtml(d.presentAddr)]]
                 ),
@@ -264,7 +264,7 @@
                 ...(d.permAddr
                     ? [
                         ['Present', escapeHtml(d.presentAddr)],
-                        ['Permanent', escapeHtml(d.permAddr)]
+                        ['Perm.', escapeHtml(d.permAddr)]
                       ]
                     : [['Address', escapeHtml(d.presentAddr)]]
                 ),
@@ -278,20 +278,20 @@
 
         return `
         <div class="rklc-id-card" style="width:2.125in;height:3.375in;box-sizing:border-box;background:#ffffff;border:1.5px solid #1d4ed8;border-radius:8px;overflow:hidden;box-shadow:0 6px 18px rgba(5,9,20,0.22);font-family:'Inter',-apple-system,sans-serif;text-align:left;break-inside:avoid;page-break-inside:avoid;color:#0f172a;display:flex;flex-direction:column;justify-content:space-between;">
-            <!-- Top Header: Centered Prominent Emblem Above Two-Line Title -->
-            <div style="background:linear-gradient(135deg,#050914 0%,#0d1e38 100%);color:#ffffff;padding:4px 6px 3.5px;border-bottom:2px solid #2563eb;text-align:center;">
+            <!-- Top Header: Large Centered Emblem Above Two-Line Title -->
+            <div style="background:linear-gradient(135deg,#050914 0%,#0d1e38 100%);color:#ffffff;padding:4px 5px 3.5px;border-bottom:2px solid #2563eb;text-align:center;">
                 <img src="assets/images/branding/college_emblem.png" alt="RKLC Emblem"
-                     style="width:36px;height:36px;border-radius:50%;background:#ffffff;padding:1.5px;border:1.5px solid #2563eb;box-shadow:0 0 8px rgba(212,175,55,0.75);object-fit:contain;display:block;margin:0 auto 2.5px;" />
-                <div style="font-family:'Outfit',sans-serif;font-size:8.2px;font-weight:800;letter-spacing:0.04em;color:#ffffff;line-height:1.12;text-align:center;">
+                     style="width:44px;height:44px;border-radius:50%;background:#ffffff;padding:1.5px;border:1.5px solid #2563eb;box-shadow:0 0 8px rgba(212,175,55,0.8);object-fit:contain;display:block;margin:0 auto 2px;" />
+                <div style="font-family:'Outfit',sans-serif;font-size:8.4px;font-weight:800;letter-spacing:0.04em;color:#ffffff;line-height:1.1;text-align:center;">
                     RASHTRAKAVI KUVEMPU
                 </div>
-                <div style="font-family:'Outfit',sans-serif;font-size:8.2px;font-weight:800;letter-spacing:0.05em;color:#fde68a;line-height:1.12;text-align:center;">
+                <div style="font-family:'Outfit',sans-serif;font-size:8.4px;font-weight:800;letter-spacing:0.05em;color:#fde68a;line-height:1.1;text-align:center;">
                     COLLEGE OF LAW
                 </div>
-                <div style="font-size:4.5px;color:#93c5fd;margin-top:2px;line-height:1.15;text-align:center;">
+                <div style="font-size:4.5px;color:#93c5fd;margin-top:1.5px;line-height:1.12;text-align:center;">
                     ${escapeHtml(d.collegeSubtitle)}
                 </div>
-                <div style="font-size:4.5px;color:#e2d1b9;margin-top:1px;line-height:1.15;text-align:center;">
+                <div style="font-size:4.5px;color:#e2d1b9;margin-top:1px;line-height:1.12;text-align:center;">
                     ${escapeHtml(d.collegeAddress)} &bull; Ph: 9886129222
                 </div>
             </div>
@@ -303,44 +303,44 @@
 
             <!-- Centered Framed Portrait Photo -->
             <div style="padding:2.5px 6px;display:flex;justify-content:center;background:#ffffff;">
-                <div style="width:48px;height:54px;border:1.2px solid #0f172a;border-radius:3px;overflow:hidden;background:#f8fafc;display:flex;align-items:center;justify-content:center;">
+                <div style="width:52px;height:58px;border:1.2px solid #0f172a;border-radius:3px;overflow:hidden;background:#f8fafc;display:flex;align-items:center;justify-content:center;">
                     ${d.photoUrl
                         ? `<img src="${escapeHtml(d.photoUrl)}" alt="${escapeHtml(d.fullName)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" style="width:100%;height:100%;object-fit:cover;" />
-                           <div style="display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;color:#1e3a8a;font-weight:800;font-size:14px;">${escapeHtml(d.initials)}<span style="font-size:5px;color:#64748b;margin-top:1px;">PHOTO</span></div>`
-                        : `<div style="display:flex;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;color:#1e3a8a;font-weight:800;font-size:14px;">${escapeHtml(d.initials)}<span style="font-size:5px;color:#64748b;margin-top:1px;">PHOTO</span></div>`
+                           <div style="display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;color:#1e3a8a;font-weight:800;font-size:15px;">${escapeHtml(d.initials)}<span style="font-size:5px;color:#64748b;margin-top:1px;">PHOTO</span></div>`
+                        : `<div style="display:flex;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;color:#1e3a8a;font-weight:800;font-size:15px;">${escapeHtml(d.initials)}<span style="font-size:5px;color:#64748b;margin-top:1px;">PHOTO</span></div>`
                     }
                 </div>
             </div>
 
             <!-- Royal Blue Highlight Banner: Name centered (plus Designation directly for Faculty) -->
             <div style="background:linear-gradient(135deg,#1d4ed8 0%,#0f3d91 100%);color:#ffffff;padding:3px 6px;text-align:center;border-top:1.5px solid #93c5fd;">
-                <div style="font-family:'Outfit',sans-serif;font-size:8px;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                <div style="font-family:'Outfit',sans-serif;font-size:8.4px;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                     ${escapeHtml(d.fullName)}
                 </div>
                 ${!d.isStudent ? `
-                <div style="margin-top:1px;font-size:6.5px;font-weight:700;color:#e0f2fe;line-height:1.15;">
+                <div style="margin-top:1px;font-size:6.8px;font-weight:700;color:#e0f2fe;line-height:1.15;">
                     ${escapeHtml(record.designation || 'Faculty')}
                 </div>` : ''}
             </div>
 
-            <!-- Left-Aligned Single-Side Details Block (Roll No, Course, Valid Till, Full Present/Perm Address, Contact) -->
-            <div style="padding:3px 6px 1px;display:grid;grid-template-columns:42px 1fr;gap:1px 3px;font-size:5.4px;line-height:1.16;text-align:left;background:#ffffff;flex:1;align-content:start;">
+            <!-- Left-Aligned Single-Side Details Block (Full Width, Balanced Spacing, No Dead Empty Space) -->
+            <div style="padding:3px 6px 2px;display:grid;grid-template-columns:38px 1fr;gap:2.5px 4px;font-size:6.3px;line-height:1.25;text-align:left;background:#ffffff;flex:1;align-content:space-evenly;">
                 ${detailsGridHtml}
             </div>
 
             <!-- Principal Green Signature Row -->
-            <div style="padding:1px 6px 1px;display:flex;justify-content:space-between;align-items:flex-end;font-size:5px;color:#475569;text-align:left;">
+            <div style="padding:1px 6px 1.5px;display:flex;justify-content:space-between;align-items:flex-end;font-size:5.2px;color:#475569;text-align:left;">
                 <span>${d.isStudent ? `Batch ${d.validityInfo.startYear} (${d.validityInfo.duration}-Yr)` : (record.bar_council_no ? `BCI: ${escapeHtml(record.bar_council_no)}` : 'Authorized Staff')}</span>
                 <div style="text-align:center;">
                     <img src="assets/images/branding/principal_signature.png" alt="Principal Signature"
-                         style="height:15px;width:auto;display:block;margin:0 auto 1px;" />
-                    <div style="border-top:0.8px solid #64748b;padding-top:1px;font-weight:700;color:#0f172a;font-size:5.2px;">Principal</div>
+                         style="height:16px;width:auto;display:block;margin:0 auto 1px;" />
+                    <div style="border-top:0.8px solid #64748b;padding-top:1px;font-weight:700;color:#0f172a;font-size:5.4px;">Principal</div>
                 </div>
             </div>
 
             <!-- Full-Width Code 128 Barcode -->
             <div style="background:#f8fafc;border-top:1px dashed #cbd5e1;padding:2px 6px 1.5px;">
-                ${encodeCode128BSvg(d.barcodeVal, 14, d.barcodeVal)}
+                ${encodeCode128BSvg(d.barcodeVal, 15, d.barcodeVal)}
             </div>
         </div>`;
     }
@@ -423,8 +423,8 @@
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, cw, ch);
 
-        // 1. Top Navy Header (centered prominent emblem above 2-line title + subtitle + address)
-        const hdrH = 74 * s;
+        // 1. Top Navy Header (large 44px centered emblem above 2-line title + subtitle + address)
+        const hdrH = 81 * s;
         const grad = ctx.createLinearGradient(0, 0, cw, hdrH);
         grad.addColorStop(0, '#050914');
         grad.addColorStop(1, '#0d1e38');
@@ -433,7 +433,7 @@
         ctx.fillStyle = '#2563eb';
         ctx.fillRect(0, hdrH - 2 * s, cw, 2 * s);
 
-        const embSize = 36 * s;
+        const embSize = 44 * s;
         const embX = (cw - embSize) / 2;
         const embY = 3.5 * s;
         ctx.save();
@@ -453,20 +453,20 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 ${8.1 * s}px Outfit, Arial, sans-serif`;
-        ctx.fillText('RASHTRAKAVI KUVEMPU', cw / 2, embY + embSize + 2.5 * s, cw - 10 * s);
+        ctx.font = `800 ${8.3 * s}px Outfit, Arial, sans-serif`;
+        ctx.fillText('RASHTRAKAVI KUVEMPU', cw / 2, embY + embSize + 2 * s, cw - 8 * s);
 
         ctx.fillStyle = '#fde68a';
-        ctx.font = `800 ${8.1 * s}px Outfit, Arial, sans-serif`;
-        ctx.fillText('COLLEGE OF LAW', cw / 2, embY + embSize + 11.5 * s, cw - 10 * s);
+        ctx.font = `800 ${8.3 * s}px Outfit, Arial, sans-serif`;
+        ctx.fillText('COLLEGE OF LAW', cw / 2, embY + embSize + 11 * s, cw - 8 * s);
 
         ctx.fillStyle = '#93c5fd';
         ctx.font = `600 ${4.4 * s}px Inter, Arial, sans-serif`;
-        drawWrappedLines(ctx, d.collegeSubtitle, cw / 2, embY + embSize + 21 * s, cw - 10 * s, 5 * s, 2);
+        drawWrappedLines(ctx, d.collegeSubtitle, cw / 2, embY + embSize + 20.5 * s, cw - 8 * s, 5 * s, 2);
 
         ctx.fillStyle = '#e2d1b9';
         ctx.font = `500 ${4.4 * s}px Inter, Arial, sans-serif`;
-        ctx.fillText(`${d.collegeAddress} • Ph: 9886129222`, cw / 2, hdrH - 7.5 * s, cw - 10 * s);
+        ctx.fillText(`${d.collegeAddress} • Ph: 9886129222`, cw / 2, hdrH - 7 * s, cw - 8 * s);
 
         // 2. Card Type Strip
         const stripY = hdrH;
@@ -478,8 +478,8 @@
         ctx.fillText(d.isStudent ? 'STUDENT ID CARD' : 'FACULTY IDENTITY CARD', cw / 2, stripY + 2.5 * s);
 
         // 3. Centered Framed Portrait Photo
-        const photoW = 48 * s;
-        const photoH = 54 * s;
+        const photoW = 52 * s;
+        const photoH = 58 * s;
         const photoX = (cw - photoW) / 2;
         const photoY = stripY + stripH + 2.5 * s;
         ctx.fillStyle = '#f8fafc';
@@ -496,11 +496,11 @@
             ctx.restore();
         } else {
             ctx.fillStyle = '#1e3a8a';
-            ctx.font = `800 ${14 * s}px Outfit, Arial, sans-serif`;
-            ctx.fillText(d.initials, cw / 2, photoY + 15 * s);
+            ctx.font = `800 ${15 * s}px Outfit, Arial, sans-serif`;
+            ctx.fillText(d.initials, cw / 2, photoY + 17 * s);
             ctx.fillStyle = '#64748b';
             ctx.font = `600 ${5 * s}px Inter, Arial, sans-serif`;
-            ctx.fillText('PHOTO', cw / 2, photoY + 33 * s);
+            ctx.fillText('PHOTO', cw / 2, photoY + 36 * s);
         }
         ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 1.2 * s;
@@ -519,23 +519,23 @@
 
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 ${8 * s}px Outfit, Arial, sans-serif`;
-        ctx.fillText(d.fullName.toUpperCase(), cw / 2, banY + 4.5 * s, cw - 12 * s);
+        ctx.font = `800 ${8.3 * s}px Outfit, Arial, sans-serif`;
+        ctx.fillText(d.fullName.toUpperCase(), cw / 2, banY + 4.5 * s, cw - 10 * s);
 
         if (!d.isStudent) {
             ctx.fillStyle = '#e0f2fe';
-            ctx.font = `700 ${6.5 * s}px Inter, Arial, sans-serif`;
-            ctx.fillText(record.designation || 'Faculty', cw / 2, banY + 14.5 * s, cw - 12 * s);
+            ctx.font = `700 ${6.6 * s}px Inter, Arial, sans-serif`;
+            ctx.fillText(record.designation || 'Faculty', cw / 2, banY + 14.5 * s, cw - 10 * s);
         }
 
-        // 5. Left-Aligned Details Block Below (Roll No, Course, Valid Till, Full Present/Perm Address, Contact)
+        // 5. Left-Aligned Details Block Below (Balanced spacing + full horizontal width)
         const rows = d.isStudent
             ? [
                 ['Roll No', d.idNumber],
                 ['Course', `${d.course} (${d.validityInfo.startYear}-${d.validityInfo.endYear})`],
                 ['Valid Till', d.validTill],
                 ...(d.permAddr
-                    ? [['Present', d.presentAddr], ['Permanent', d.permAddr]]
+                    ? [['Present', d.presentAddr], ['Perm.', d.permAddr]]
                     : [['Address', d.presentAddr]]
                 ),
                 ['Contact', d.contactPhone]
@@ -545,32 +545,58 @@
                 ['Dept', record.department || 'Law Faculty'],
                 ['Valid Till', d.validTill],
                 ...(d.permAddr
-                    ? [['Present', d.presentAddr], ['Permanent', d.permAddr]]
+                    ? [['Present', d.presentAddr], ['Perm.', d.permAddr]]
                     : [['Address', d.presentAddr]]
                 ),
                 ['Contact', d.contactPhone]
               ];
 
-        let curY = banY + banH + 3.5 * s;
-        const lblX = 6 * s;
-        const valX = 48 * s;
-        const valMaxW = cw - valX - 6 * s;
-        ctx.textAlign = 'left';
-        rows.forEach(([lbl, val]) => {
-            ctx.fillStyle = '#475569';
-            ctx.font = `700 ${5.4 * s}px Inter, Arial, sans-serif`;
-            ctx.fillText(`${lbl}:`, lblX, curY);
-            ctx.fillStyle = lbl === 'Valid Till' ? '#b91c1c' : '#0f172a';
-            ctx.font = `${lbl === 'Roll No' || lbl === 'Emp. ID' || lbl === 'Valid Till' || lbl === 'Contact' ? '700' : '500'} ${5.4 * s}px Inter, Arial, sans-serif`;
-            curY = drawWrappedLines(ctx, val, valX, curY, valMaxW, 6.4 * s, (lbl === 'Present' || lbl === 'Permanent' || lbl === 'Address') ? 4 : 2);
-            curY += 1 * s;
-        });
-
-        // 6. Barcode Footer & Principal Green Signature
-        const bcAreaH = 25 * s;
+        const bcAreaH = 24 * s;
         const bcY = ch - bcAreaH;
         const sigRowY = bcY - 22 * s;
 
+        const detailsTopY = banY + banH + 3.5 * s;
+        const detailsAvailH = sigRowY - detailsTopY - 2 * s;
+        const lblX = 6 * s;
+        const valX = 43 * s;
+        const valMaxW = cw - valX - 5 * s;
+        const lineH = 7.4 * s;
+
+        // Pre-measure total lines so we distribute spacing evenly without dead bottom gap
+        const rowBlocks = rows.map(([lbl, val]) => {
+            ctx.font = `${lbl === 'Roll No' || lbl === 'Emp. ID' || lbl === 'Valid Till' || lbl === 'Contact' ? '700' : '500'} ${6.1 * s}px Inter, Arial, sans-serif`;
+            const words = String(val || '').split(/\s+/);
+            let line = '';
+            let lines = 1;
+            for (const w of words) {
+                const test = line ? `${line} ${w}` : w;
+                if (ctx.measureText(test).width > valMaxW && line) {
+                    lines++;
+                    line = w;
+                } else {
+                    line = test;
+                }
+            }
+            const clampedLines = Math.min(lines, (lbl === 'Present' || lbl === 'Perm.' || lbl === 'Address') ? 4 : 2);
+            return { lbl, val, lines: clampedLines };
+        });
+
+        const totalLinesH = rowBlocks.reduce((acc, b) => acc + b.lines * lineH, 0);
+        const rowGap = Math.max(1 * s, Math.min(4 * s, (detailsAvailH - totalLinesH) / Math.max(1, rowBlocks.length)));
+
+        let curY = detailsTopY + Math.max(0, (detailsAvailH - (totalLinesH + rowGap * (rowBlocks.length - 1))) / 2);
+        ctx.textAlign = 'left';
+        rowBlocks.forEach(({ lbl, val, lines }) => {
+            ctx.fillStyle = '#475569';
+            ctx.font = `700 ${6.1 * s}px Inter, Arial, sans-serif`;
+            ctx.fillText(`${lbl}:`, lblX, curY);
+            ctx.fillStyle = lbl === 'Valid Till' ? '#b91c1c' : '#0f172a';
+            ctx.font = `${lbl === 'Roll No' || lbl === 'Emp. ID' || lbl === 'Valid Till' || lbl === 'Contact' ? '700' : '500'} ${6.1 * s}px Inter, Arial, sans-serif`;
+            curY = drawWrappedLines(ctx, val, valX, curY, valMaxW, lineH, lines);
+            curY += rowGap;
+        });
+
+        // 6. Barcode Footer & Principal Green Signature
         ctx.fillStyle = '#475569';
         ctx.font = `500 ${5 * s}px Inter, Arial, sans-serif`;
         ctx.textAlign = 'left';
@@ -582,20 +608,20 @@
 
         const sigRightX = cw - 6 * s;
         if (sigImg) {
-            const sh = 14.5 * s;
+            const sh = 15 * s;
             const sw = (sigImg.width / sigImg.height) * sh;
             ctx.drawImage(sigImg, sigRightX - sw, sigRowY - 1 * s, sw, sh);
         }
         ctx.strokeStyle = '#64748b';
         ctx.lineWidth = 0.8 * s;
         ctx.beginPath();
-        ctx.moveTo(sigRightX - 36 * s, sigRowY + 14.5 * s);
-        ctx.lineTo(sigRightX, sigRowY + 14.5 * s);
+        ctx.moveTo(sigRightX - 36 * s, sigRowY + 15 * s);
+        ctx.lineTo(sigRightX, sigRowY + 15 * s);
         ctx.stroke();
         ctx.fillStyle = '#0f172a';
         ctx.font = `700 ${5.2 * s}px Inter, Arial, sans-serif`;
         ctx.textAlign = 'center';
-        ctx.fillText('Principal', sigRightX - 18 * s, sigRowY + 16 * s);
+        ctx.fillText('Principal', sigRightX - 18 * s, sigRowY + 16.5 * s);
 
         // Barcode area
         ctx.fillStyle = '#f8fafc';

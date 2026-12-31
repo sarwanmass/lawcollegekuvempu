@@ -1850,7 +1850,7 @@ window.renderStudentIdCardsView = function () {
 
         tbody.innerHTML = list.length
             ? list.map(s => {
-                const regNo = s.admission_reg_no || s.application_no || s.id;
+                const regNo = s.roll_no || s.admission_reg_no || s.application_no || s.id;
                 const v = window.RklcIdCard.calculateCourseValidTill(s.academic_year || s.date_of_admission || '2026-27', s.course);
                 return `<tr>
                     <td><input type="checkbox" class="stu-id-chk" value="${escapeHtml(s.id)}"></td>

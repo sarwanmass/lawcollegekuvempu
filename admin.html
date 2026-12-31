@@ -813,7 +813,7 @@
                     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                         <select id="stu-id-barcode-mode" class="form-input" style="width:auto;padding:7px 10px;font-size:0.82rem;" onchange="renderStudentIdCardsView()">
                             <option value="FULL">Barcode: Entire Student Card Data</option>
-                            <option value="ID_ONLY">Barcode: Register Number Only</option>
+                            <option value="ID_ONLY">Barcode: Roll Number Only</option>
                         </select>
                         <button class="btn btn-primary sms-btn-sm" onclick="printStudentIdCards('SELECTED')">
                             <i class="fas fa-print"></i> Print Selected / All Cards
@@ -837,7 +837,7 @@
                                 <thead>
                                     <tr>
                                         <th><input type="checkbox" id="stu-id-select-all" onchange="toggleSelectAllStudentIds(this.checked)"></th>
-                                        <th>Reg / App No</th>
+                                        <th>Roll Number</th>
                                         <th>Student Name</th>
                                         <th>Course &amp; Valid Till</th>
                                         <th>Preview</th>
@@ -1287,9 +1287,9 @@
         </div>
     </div>
 
-    <script src="sms-config.js?v=20261231c"></script>
-    <script src="id-card-utils.js?v=20261231c"></script>
-    <script src="proformas.js?v=20261231c"></script>
-    <script src="sms.js?v=20261231c"></script>
+    <script src="sms-config.js?v=20261231e"></script>
+    <script src="id-card-utils.js?v=20261231e"></script>
+    <script src="proformas.js?v=20261231e"></script>
+    <script src="sms.js?v=20261231e"></script>
 </body>
 </html>

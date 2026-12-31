@@ -808,15 +808,23 @@
                 <div class="sms-view-header">
                     <div>
                         <h2>Student ID Card Generator (Google Drive Registry)</h2>
-                        <p>College Emblem &amp; Address &bull; Auto-Calculated 3-Year Course Validity &bull; Code 128 Barcode</p>
+                        <p>Fixed Size: 2.125 &times; 3.375 in &bull; A4 (9/page) &amp; 12&times;18 in (25/page) &bull; High-Res JPEG &amp; PDF</p>
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                         <select id="stu-id-barcode-mode" class="form-input" style="width:auto;padding:7px 10px;font-size:0.82rem;" onchange="renderStudentIdCardsView()">
                             <option value="FULL">Barcode: Entire Student Card Data</option>
                             <option value="ID_ONLY">Barcode: Roll Number Only</option>
                         </select>
+                        <select id="stu-id-sheet-type" class="form-input" style="width:auto;padding:7px 10px;font-size:0.82rem;">
+                            <option value="A4">A4 Sheet (Fits 9 Cards • 3×3)</option>
+                            <option value="12X18">12 × 18 Inch Sheet (Fits 25 Cards • 5×5)</option>
+                            <option value="SINGLE">Single Card (2.125 × 3.375 in)</option>
+                        </select>
                         <button class="btn btn-primary sms-btn-sm" onclick="printStudentIdCards('SELECTED')">
-                            <i class="fas fa-print"></i> Print Selected / All Cards
+                            <i class="fas fa-file-pdf"></i> Print / Save PDF
+                        </button>
+                        <button class="btn btn-outline sms-btn-sm" style="border-color:#10b981;color:#10b981;" onclick="downloadStudentIdCardsJpeg('SELECTED')">
+                            <i class="fas fa-image"></i> Download Sheet JPEG (300 DPI)
                         </button>
                     </div>
                 </div>
@@ -849,11 +857,16 @@
                     </div>
 
                     <div class="sms-panel" style="text-align:center;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                            <strong style="font-size:0.9rem;">Live Student ID Card Preview</strong>
-                            <button class="btn btn-outline sms-btn-sm" onclick="printStudentIdCards('SINGLE')">
-                                <i class="fas fa-print"></i> Print This Card
-                            </button>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
+                            <strong style="font-size:0.9rem;">Live Preview (2.125 × 3.375 in)</strong>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <button class="btn btn-outline sms-btn-sm" onclick="printStudentIdCards('SINGLE')">
+                                    <i class="fas fa-file-pdf"></i> PDF
+                                </button>
+                                <button class="btn btn-outline sms-btn-sm" style="border-color:#10b981;color:#10b981;" onclick="downloadStudentIdCardsJpeg('SINGLE')">
+                                    <i class="fas fa-image"></i> JPEG (300 DPI)
+                                </button>
+                            </div>
                         </div>
                         <div id="stu-idcard-preview-box" style="display:flex;justify-content:center;"></div>
                     </div>
@@ -1287,9 +1300,9 @@
         </div>
     </div>
 
-    <script src="sms-config.js?v=20261231e"></script>
-    <script src="id-card-utils.js?v=20261231e"></script>
-    <script src="proformas.js?v=20261231e"></script>
-    <script src="sms.js?v=20261231e"></script>
+    <script src="sms-config.js?v=20261231f"></script>
+    <script src="id-card-utils.js?v=20261231f"></script>
+    <script src="proformas.js?v=20261231f"></script>
+    <script src="sms.js?v=20261231f"></script>
 </body>
 </html>

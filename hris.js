@@ -1517,6 +1517,7 @@ window.printFacultyIdCards = function (mode) {
     if (!window.RklcIdCard) return;
     const barcodeMode = document.getElementById('fac-id-barcode-mode')?.value || 'FULL';
     const validTill = document.getElementById('fac-id-valid-till')?.value || '31/07/2029';
+    const sheetType = mode === 'SINGLE' ? 'SINGLE' : (document.getElementById('fac-id-sheet-type')?.value || 'A4');
     const filtered = getFilteredIdFaculty();
 
     let toPrint = [];
@@ -1530,24 +1531,46 @@ window.printFacultyIdCards = function (mode) {
 
     if (toPrint.length === 0) return showHrisToast('No faculty records selected to print.', 'error');
 
-    const cardsHtml = toPrint.map(s =>
-        window.RklcIdCard.renderCollegeIdCardHtml({ mode: 'FACULTY', record: s, barcodeMode, customValidTill: validTill })
-    ).join('');
+    const ok = window.RklcIdCard.openPrintSheetWindow({
+        mode: 'FACULTY',
+        records: toPrint,
+        barcodeMode,
+        customValidTill: validTill,
+        sheetType,
+        title: 'Rashtrakavi Kuvempu College of Law — Faculty Identity Cards'
+    });
+    if (!ok) showHrisToast('Please allow popups to open the PDF / Print sheet.', 'error');
+};
 
-    const w = window.open('', '_blank', 'width=920,height=720');
-    if (!w) return showHrisToast('Please allow popups to print Faculty ID Cards.', 'error');
-    w.document.write(`<!DOCTYPE html><html><head><title>Faculty Identity Cards - RKLC</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { margin: 16px; background: #fff; font-family: 'Inter', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .grid { display: flex; flex-wrap: wrap; gap: 18px; justify-content: flex-start; }
-        @media print { .no-print { display: none; } body { margin: 6px; } }
-    </style></head><body>
-    <div class="no-print" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
-        <strong>Rashtrakavi Kuvempu College of Law — Faculty Identity Cards (${toPrint.length})</strong>
-        <button onclick="window.print()" style="padding:8px 16px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700;">Print / Save PDF</button>
-    </div>
-    <div class="grid">${cardsHtml}</div>
-    </body></html>`);
-    w.document.close();
+window.downloadFacultyIdCardsJpeg = async function (mode) {
+    if (!window.RklcIdCard) return;
+    const barcodeMode = document.getElementById('fac-id-barcode-mode')?.value || 'FULL';
+    const validTill = document.getElementById('fac-id-valid-till')?.value || '31/07/2029';
+    const sheetType = mode === 'SINGLE' ? 'SINGLE' : (document.getElementById('fac-id-sheet-type')?.value || 'A4');
+    const filtered = getFilteredIdFaculty();
+
+    let toExport = [];
+    if (mode === 'SINGLE') {
+        const active = filtered.find(s => String(s.emp_id) === String(HRIS_PREVIEW_FAC_ID)) || filtered[0];
+        if (active) toExport = [active];
+    } else {
+        const checkedIds = Array.from(document.querySelectorAll('.fac-id-chk:checked')).map(c => String(c.value));
+        toExport = checkedIds.length > 0 ? filtered.filter(s => checkedIds.includes(String(s.emp_id))) : filtered;
+    }
+
+    if (toExport.length === 0) return showHrisToast('No faculty records selected for JPEG export.', 'error');
+
+    showHrisToast('Generating 300 DPI JPEG...', 'info');
+    try {
+        const res = await window.RklcIdCard.downloadIdCardsJpeg({
+            mode: 'FACULTY',
+            records: toExport,
+            barcodeMode,
+            customValidTill: validTill,
+            sheetType
+        });
+        showHrisToast(`Downloaded ${res.count} high-resolution 300 DPI JPEG file(s)!`, 'success');
+    } catch (err) {
+        showHrisToast('JPEG export failed: ' + err.message, 'error');
+    }
 };

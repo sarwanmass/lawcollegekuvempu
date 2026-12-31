@@ -140,9 +140,9 @@
 
         const collegeName = (collegeProfile.college_name || 'RASHTRAKAVI KUVEMPU COLLEGE OF LAW').toUpperCase();
         const collegeAddress = collegeProfile.address || 'No.10, Near Janapriya Apartment, Kadabagere, Bangalore - 562130';
-        const collegeSubtitle = 'Affiliated to Karnataka State Law University • Approved by Bar Council of India';
+        const collegeSubtitle = 'Affiliated to Karnataka State Law University \u2022 Recognized by Govt. of Karnataka \u2022 Approved by Bar Council of India';
 
-        const fullName = isStudent ? (record.candidate_name || record.full_name || '—') : (record.full_name || '—');
+        const fullName = isStudent ? (record.candidate_name || record.full_name || '\u2014') : (record.full_name || '\u2014');
         const idNumber = isStudent
             ? (record.admission_reg_no || record.application_no || record.id || 'PENDING')
             : (record.emp_id || 'PENDING');
@@ -168,93 +168,95 @@
             : `RKLC|FAC|${idNumber}|${fullName}|${record.designation || ''}|VT:${validTill}|${record.mobile || ''}`;
         const barcodeVal = barcodeMode === 'ID_ONLY' ? idNumber : fullBarcodePayload;
 
-        const accentColor = '#2563eb';
-        const bannerBg = isStudent ? '#0d1e38' : '#172554';
-        const bannerText = isStudent ? '#e2d1b9' : '#fde68a';
+        const detailRows = isStudent
+            ? [
+                ['Student Name', `<strong>${escapeHtml(fullName)}</strong>`],
+                ['Register No.', `<strong style="font-family:ui-monospace,monospace;">${escapeHtml(idNumber)}</strong>`],
+                ['Course', `<strong>${escapeHtml(course)}</strong> (${validityInfo.startYear}\u2013${validityInfo.endYear})`],
+                ['Valid Till', `<strong style="color:#b91c1c;">${escapeHtml(validTill)}</strong>`],
+                ['Address', escapeHtml(address)],
+                ['Contact Info', `<strong>${escapeHtml(contactInfo || '\u2014')}</strong>`]
+              ]
+            : [
+                ['Faculty Name', `<strong>${escapeHtml(fullName)}</strong>`],
+                ['Employee ID', `<strong style="font-family:ui-monospace,monospace;">${escapeHtml(idNumber)}</strong>`],
+                ['Designation', `<strong>${escapeHtml(record.designation || 'Faculty')}</strong>`],
+                ['Department', escapeHtml(record.department || 'Law Faculty')],
+                ['Valid Till', `<strong style="color:#b91c1c;">${escapeHtml(validTill)}</strong>`],
+                ['Address', escapeHtml(address)],
+                ['Contact Info', `<strong>${escapeHtml(contactInfo || '\u2014')}</strong>`]
+              ];
+
+        const detailsGridHtml = detailRows.map(([lbl, val]) => `
+            <div style="color:#475569;font-weight:700;text-align:left;white-space:nowrap;">${lbl}:</div>
+            <div style="color:#0f172a;text-align:left;word-break:break-word;">${val}</div>
+        `).join('');
 
         return `
-        <div class="rklc-id-card" style="width:394px;background:#ffffff;border:2px solid ${accentColor};border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(5,9,20,0.22);font-family:'Inter',-apple-system,sans-serif;break-inside:avoid;page-break-inside:avoid;color:#0f172a;">
-            <!-- Header: College Name + Emblem Logo + Address -->
-            <div style="background:linear-gradient(135deg,#050914 0%,#0d1e38 100%);color:#ffffff;padding:10px 12px;display:flex;align-items:center;gap:10px;border-bottom:2.5px solid #2563eb;">
-                <img src="assets/images/branding/college_emblem.png" alt="RKLC Emblem"
-                     style="width:46px;height:46px;border-radius:50%;background:#ffffff;padding:2px;border:2px solid #2563eb;box-shadow:0 0 12px rgba(212,175,55,0.65);object-fit:contain;flex-shrink:0;" />
-                <div style="min-width:0;flex:1;">
-                    <div style="font-family:'Outfit',sans-serif;font-size:12.4px;font-weight:800;letter-spacing:0.03em;color:#ffffff;line-height:1.2;">
-                        ${escapeHtml(collegeName)}
+        <div class="rklc-id-card" style="width:316px;background:#ffffff;border:2px solid #1d4ed8;border-radius:14px;overflow:hidden;box-shadow:0 10px 26px rgba(5,9,20,0.24);font-family:'Inter',-apple-system,sans-serif;text-align:left;break-inside:avoid;page-break-inside:avoid;color:#0f172a;">
+            <!-- Top Header: Emblem + College Name + Recognition + Address -->
+            <div style="background:linear-gradient(135deg,#050914 0%,#0d1e38 100%);color:#ffffff;padding:10px 11px 8px;border-bottom:2.5px solid #2563eb;">
+                <div style="display:flex;align-items:center;gap:9px;">
+                    <img src="assets/images/branding/college_emblem.png" alt="RKLC Emblem"
+                         style="width:42px;height:42px;border-radius:50%;background:#ffffff;padding:2px;border:2px solid #2563eb;box-shadow:0 0 10px rgba(212,175,55,0.65);object-fit:contain;flex-shrink:0;" />
+                    <div style="min-width:0;flex:1;text-align:left;">
+                        <div style="font-family:'Outfit',sans-serif;font-size:11.6px;font-weight:800;letter-spacing:0.03em;color:#ffffff;line-height:1.18;">
+                            ${escapeHtml(collegeName)}
+                        </div>
+                        <div style="font-size:7.6px;color:#93c5fd;margin-top:2px;line-height:1.25;">
+                            ${escapeHtml(collegeSubtitle)}
+                        </div>
                     </div>
-                    <div style="font-size:8.2px;color:#93c5fd;margin-top:2px;line-height:1.25;">
-                        ${escapeHtml(collegeSubtitle)}
-                    </div>
-                    <div style="font-size:8.6px;color:#e2d1b9;margin-top:3px;line-height:1.25;">
-                        ${escapeHtml(collegeAddress)} &bull; Ph: 9886129222
-                    </div>
+                </div>
+                <div style="font-size:8px;color:#e2d1b9;margin-top:5px;padding-top:4px;border-top:1px solid rgba(147,197,253,0.22);text-align:left;line-height:1.25;">
+                    ${escapeHtml(collegeAddress)} &bull; Ph: 9886129222
                 </div>
             </div>
 
-            <!-- Card Type Banner -->
-            <div style="background:${bannerBg};color:${bannerText};text-align:center;font-size:11px;font-weight:800;letter-spacing:0.12em;padding:4px 8px;border-bottom:1px solid #e2e8f0;">
+            <!-- Card Type Strip -->
+            <div style="background:#f1f5f9;color:#1e3a8a;text-align:center;font-size:10px;font-weight:800;letter-spacing:0.14em;padding:3px 8px;border-bottom:1px solid #cbd5e1;">
                 ${isStudent ? 'STUDENT ID CARD' : 'FACULTY IDENTITY CARD'}
             </div>
 
-            <!-- Body -->
-            <div style="padding:10px 12px 6px;display:flex;gap:11px;align-items:flex-start;">
-                <div style="width:76px;flex-shrink:0;text-align:center;">
+            <!-- Centered Framed Portrait Photo (Reference Layout) -->
+            <div style="padding:10px 12px 8px;display:flex;justify-content:center;background:#ffffff;">
+                <div style="width:102px;height:118px;border:1.5px solid #0f172a;border-radius:4px;overflow:hidden;background:#f8fafc;display:flex;align-items:center;justify-content:center;">
                     ${photoUrl
-                        ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(fullName)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" style="width:76px;height:90px;object-fit:cover;border-radius:6px;border:1.5px solid #2563eb;" />
-                           <div style="display:none;width:76px;height:90px;border-radius:6px;border:1.5px solid #2563eb;background:#f1f5f9;flex-direction:column;align-items:center;justify-content:center;color:#1e3a8a;font-weight:800;font-size:20px;">${escapeHtml(initials)}<span style="font-size:8px;color:#64748b;margin-top:4px;">PHOTO</span></div>`
-                        : `<div style="width:76px;height:90px;border-radius:6px;border:1.5px solid #2563eb;background:#f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1e3a8a;font-weight:800;font-size:20px;">${escapeHtml(initials)}<span style="font-size:8px;color:#64748b;margin-top:4px;">PHOTO</span></div>`
+                        ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(fullName)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" style="width:100%;height:100%;object-fit:cover;" />
+                           <div style="display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;color:#1e3a8a;font-weight:800;font-size:24px;">${escapeHtml(initials)}<span style="font-size:8.5px;color:#64748b;margin-top:4px;">PHOTO</span></div>`
+                        : `<div style="display:flex;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;color:#1e3a8a;font-weight:800;font-size:24px;">${escapeHtml(initials)}<span style="font-size:8.5px;color:#64748b;margin-top:4px;">PHOTO</span></div>`
                     }
-                    <div style="font-size:8.5px;font-weight:700;color:#0f172a;margin-top:4px;">
-                        ${isStudent ? escapeHtml(record.study_year || 'I Year') : escapeHtml(record.staff_type || 'FACULTY')}
-                    </div>
-                </div>
-
-                <div style="flex:1;min-width:0;font-size:10.3px;line-height:1.42;color:#0f172a;">
-                    <div style="margin-bottom:2px;">
-                        <span style="color:#475569;font-weight:600;">${isStudent ? 'Student Name:' : 'Faculty Name:'}</span>
-                        <strong style="font-size:11.3px;">${escapeHtml(fullName)}</strong>
-                    </div>
-                    <div style="margin-bottom:2px;">
-                        <span style="color:#475569;font-weight:600;">${isStudent ? 'Register Number:' : 'Employee ID:'}</span>
-                        <strong style="font-family:ui-monospace,monospace;">${escapeHtml(idNumber)}</strong>
-                    </div>
-                    ${isStudent ? `
-                    <div style="margin-bottom:2px;">
-                        <span style="color:#475569;font-weight:600;">Course:</span>
-                        <strong>${escapeHtml(course)}</strong> (${validityInfo.startYear}–${validityInfo.endYear})
-                    </div>` : `
-                    <div style="margin-bottom:2px;">
-                        <span style="color:#475569;font-weight:600;">Designation:</span>
-                        <strong>${escapeHtml(record.designation || 'Faculty')}</strong>
-                    </div>
-                    <div style="margin-bottom:2px;">
-                        <span style="color:#475569;font-weight:600;">Department:</span>
-                        <span>${escapeHtml(record.department || 'Law Faculty')}</span>
-                    </div>`}
-                    <div style="margin-bottom:2px;">
-                        <span style="color:#475569;font-weight:600;">Valid Till:</span>
-                        <strong style="color:#b91c1c;">${escapeHtml(validTill)}</strong>
-                    </div>
-                    <div style="margin-bottom:2px;">
-                        <span style="color:#475569;font-weight:600;">Address:</span>
-                        <span style="font-size:9.6px;">${escapeHtml(address)}</span>
-                    </div>
-                    <div>
-                        <span style="color:#475569;font-weight:600;">Contact Info:</span>
-                        <span style="font-size:9.6px;font-weight:600;">${escapeHtml(contactInfo || '—')}</span>
-                    </div>
                 </div>
             </div>
 
+            <!-- Royal Blue Highlight Name Banner (Reference Layout) -->
+            <div style="background:linear-gradient(135deg,#1d4ed8 0%,#0f3d91 100%);color:#ffffff;padding:8px 12px;text-align:left;border-top:2px solid #93c5fd;">
+                <div style="font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;letter-spacing:0.03em;text-transform:uppercase;line-height:1.2;">
+                    ${escapeHtml(fullName)}
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;font-size:10.2px;font-weight:700;color:#e0f2fe;">
+                    <span style="font-family:ui-monospace,monospace;">${escapeHtml(idNumber)}</span>
+                    <span>${isStudent ? escapeHtml(course) : escapeHtml(record.designation || 'Faculty')}</span>
+                </div>
+                <div style="margin-top:3px;font-size:10px;font-weight:700;color:#fde68a;">
+                    Valid Till: ${escapeHtml(validTill)}
+                </div>
+            </div>
+
+            <!-- Left-Aligned Single-Side Details Block (No Backside Print) -->
+            <div style="padding:9px 12px 6px;display:grid;grid-template-columns:86px 1fr;gap:3.5px 6px;font-size:9.8px;line-height:1.35;text-align:left;background:#ffffff;">
+                ${detailsGridHtml}
+            </div>
+
             <!-- Signature Row -->
-            <div style="padding:2px 14px 4px;display:flex;justify-content:space-between;align-items:flex-end;font-size:8.5px;color:#475569;">
-                <span>${isStudent ? `Batch ${validityInfo.startYear} (${validityInfo.duration}-Yr Course)` : (record.bar_council_no ? `BCI: ${escapeHtml(record.bar_council_no)}` : 'Authorized Staff')}</span>
-                <span style="border-top:1px solid #94a3b8;padding-top:2px;font-weight:700;color:#0f172a;">Principal / Issuing Authority</span>
+            <div style="padding:4px 12px 5px;display:flex;justify-content:space-between;align-items:flex-end;font-size:8.2px;color:#475569;text-align:left;">
+                <span>${isStudent ? `Batch ${validityInfo.startYear} (${validityInfo.duration}-Yr)` : (record.bar_council_no ? `BCI: ${escapeHtml(record.bar_council_no)}` : 'Authorized Staff')}</span>
+                <span style="border-top:1px solid #94a3b8;padding-top:2px;font-weight:700;color:#0f172a;">Principal</span>
             </div>
 
             <!-- Full-Width Code 128 Barcode -->
             <div style="background:#f8fafc;border-top:1px dashed #cbd5e1;padding:6px 10px;">
-                ${encodeCode128BSvg(barcodeVal, 32, barcodeVal)}
+                ${encodeCode128BSvg(barcodeVal, 30, barcodeVal)}
             </div>
         </div>`;
     }

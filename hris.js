@@ -1513,33 +1513,37 @@ window.toggleSelectAllFacultyIds = function (checked) {
     document.querySelectorAll('.fac-id-chk').forEach(chk => { chk.checked = checked; });
 };
 
-window.printFacultyIdCards = function (mode) {
+window.downloadFacultyIdCardsPdf = async function (mode) {
     if (!window.RklcIdCard) return;
     const barcodeMode = document.getElementById('fac-id-barcode-mode')?.value || 'FULL';
     const validTill = document.getElementById('fac-id-valid-till')?.value || '31/07/2029';
     const sheetType = mode === 'SINGLE' ? 'SINGLE' : (document.getElementById('fac-id-sheet-type')?.value || 'A4');
     const filtered = getFilteredIdFaculty();
 
-    let toPrint = [];
+    let toExport = [];
     if (mode === 'SINGLE') {
         const active = filtered.find(s => String(s.emp_id) === String(HRIS_PREVIEW_FAC_ID)) || filtered[0];
-        if (active) toPrint = [active];
+        if (active) toExport = [active];
     } else {
         const checkedIds = Array.from(document.querySelectorAll('.fac-id-chk:checked')).map(c => String(c.value));
-        toPrint = checkedIds.length > 0 ? filtered.filter(s => checkedIds.includes(String(s.emp_id))) : filtered;
+        toExport = checkedIds.length > 0 ? filtered.filter(s => checkedIds.includes(String(s.emp_id))) : filtered;
     }
 
-    if (toPrint.length === 0) return showHrisToast('No faculty records selected to print.', 'error');
+    if (toExport.length === 0) return showHrisToast('No faculty records selected for PDF download.', 'error');
 
-    const ok = window.RklcIdCard.openPrintSheetWindow({
-        mode: 'FACULTY',
-        records: toPrint,
-        barcodeMode,
-        customValidTill: validTill,
-        sheetType,
-        title: 'Rashtrakavi Kuvempu College of Law — Faculty Identity Cards'
-    });
-    if (!ok) showHrisToast('Please allow popups to open the PDF / Print sheet.', 'error');
+    showHrisToast('Generating prescribed-size PDF...', 'info');
+    try {
+        const res = await window.RklcIdCard.downloadIdCardsPdf({
+            mode: 'FACULTY',
+            records: toExport,
+            barcodeMode,
+            customValidTill: validTill,
+            sheetType
+        });
+        showHrisToast(`Downloaded ${res.filename} (${res.count} page(s))!`, 'success');
+    } catch (err) {
+        showHrisToast('PDF export failed: ' + err.message, 'error');
+    }
 };
 
 window.downloadFacultyIdCardsJpeg = async function (mode) {

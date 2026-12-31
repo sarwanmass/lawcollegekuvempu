@@ -1880,45 +1880,74 @@ window.toggleSelectAllStudentIds = function (checked) {
     document.querySelectorAll('.stu-id-chk').forEach(chk => { chk.checked = checked; });
 };
 
-window.printStudentIdCards = function (mode) {
+window.downloadStudentIdCardsPdf = async function (mode) {
     if (!window.RklcIdCard) return;
     const profile = getCollegeProfile();
     const barcodeMode = document.getElementById('stu-id-barcode-mode')?.value || 'FULL';
+    const sheetType = mode === 'SINGLE' ? 'SINGLE' : (document.getElementById('stu-id-sheet-type')?.value || 'A4');
     const filtered = getFilteredIdStudents();
 
-    let toPrint = [];
+    let toExport = [];
     if (mode === 'SINGLE') {
         const active = filtered.find(s => String(s.id) === String(SMS_PREVIEW_STUDENT_ID)) || filtered[0];
-        if (active) toPrint = [active];
+        if (active) toExport = [active];
     } else {
         const checkedIds = Array.from(document.querySelectorAll('.stu-id-chk:checked')).map(c => String(c.value));
-        toPrint = checkedIds.length > 0 ? filtered.filter(s => checkedIds.includes(String(s.id))) : filtered;
+        toExport = checkedIds.length > 0 ? filtered.filter(s => checkedIds.includes(String(s.id))) : filtered;
     }
 
-    if (toPrint.length === 0) {
-        return showToast('No student records selected to print.', 'error');
+    if (toExport.length === 0) {
+        return showToast('No student records selected for PDF download.', 'error');
     }
 
-    const cardsHtml = toPrint.map(s =>
-        window.RklcIdCard.renderCollegeIdCardHtml({ mode: 'STUDENT', record: s, collegeProfile: profile, barcodeMode })
-    ).join('');
+    showToast('Generating prescribed-size PDF...', 'info');
+    try {
+        const res = await window.RklcIdCard.downloadIdCardsPdf({
+            mode: 'STUDENT',
+            records: toExport,
+            collegeProfile: profile,
+            barcodeMode,
+            sheetType
+        });
+        showToast(`Downloaded ${res.filename} (${res.count} page(s))!`, 'success');
+    } catch (err) {
+        showToast('PDF export failed: ' + err.message, 'error');
+    }
+};
 
-    const w = window.open('', '_blank', 'width=920,height=720');
-    if (!w) return showToast('Please allow popups to print Student ID Cards.', 'error');
-    w.document.write(`<!DOCTYPE html><html><head><title>Student ID Cards - RKLC</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { margin: 16px; background: #fff; font-family: 'Inter', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .grid { display: flex; flex-wrap: wrap; gap: 18px; justify-content: flex-start; }
-        @media print { .no-print { display: none; } body { margin: 6px; } }
-    </style></head><body>
-    <div class="no-print" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
-        <strong>Rashtrakavi Kuvempu College of Law — Student ID Cards (${toPrint.length})</strong>
-        <button onclick="window.print()" style="padding:8px 16px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700;">Print / Save PDF</button>
-    </div>
-    <div class="grid">${cardsHtml}</div>
-    </body></html>`);
-    w.document.close();
+window.downloadStudentIdCardsJpeg = async function (mode) {
+    if (!window.RklcIdCard) return;
+    const profile = getCollegeProfile();
+    const barcodeMode = document.getElementById('stu-id-barcode-mode')?.value || 'FULL';
+    const sheetType = mode === 'SINGLE' ? 'SINGLE' : (document.getElementById('stu-id-sheet-type')?.value || 'A4');
+    const filtered = getFilteredIdStudents();
+
+    let toExport = [];
+    if (mode === 'SINGLE') {
+        const active = filtered.find(s => String(s.id) === String(SMS_PREVIEW_STUDENT_ID)) || filtered[0];
+        if (active) toExport = [active];
+    } else {
+        const checkedIds = Array.from(document.querySelectorAll('.stu-id-chk:checked')).map(c => String(c.value));
+        toExport = checkedIds.length > 0 ? filtered.filter(s => checkedIds.includes(String(s.id))) : filtered;
+    }
+
+    if (toExport.length === 0) {
+        return showToast('No student records selected for JPEG export.', 'error');
+    }
+
+    showToast('Generating 300 DPI JPEG...', 'info');
+    try {
+        const res = await window.RklcIdCard.downloadIdCardsJpeg({
+            mode: 'STUDENT',
+            records: toExport,
+            collegeProfile: profile,
+            barcodeMode,
+            sheetType
+        });
+        showToast(`Downloaded ${res.count} high-resolution 300 DPI JPEG file(s)!`, 'success');
+    } catch (err) {
+        showToast('JPEG export failed: ' + err.message, 'error');
+    }
 };
 
 /* --------------------------------------------------------------------------

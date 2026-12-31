@@ -820,11 +820,11 @@
                             <option value="A4" selected>A4 Sheet (Fits 9 Cards • 3×3)</option>
                             <option value="12X18">12 × 18" Sheet (Fits 25 Cards • 5×5)</option>
                         </select>
-                        <button class="btn btn-primary sms-btn-sm" onclick="printStudentIdCards('SELECTED')">
-                            <i class="fas fa-file-pdf"></i> Export PDF / Print
+                        <button class="btn btn-primary sms-btn-sm" onclick="downloadStudentIdCardsPdf('SELECTED')">
+                            <i class="fas fa-file-pdf"></i> Download PDF
                         </button>
                         <button class="btn btn-outline sms-btn-sm" style="border-color:#10b981;color:#10b981;" onclick="downloadStudentIdCardsJpeg('SELECTED')">
-                            <i class="fas fa-image"></i> Export JPEG (300 DPI)
+                            <i class="fas fa-image"></i> Download JPEG (300 DPI)
                         </button>
                     </div>
                 </div>
@@ -860,11 +860,11 @@
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
                             <strong style="font-size:0.9rem;">Live Preview (2.125 × 3.375 in)</strong>
                             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                <button class="btn btn-outline sms-btn-sm" onclick="printStudentIdCards('SINGLE')">
-                                    <i class="fas fa-file-pdf"></i> PDF
+                                <button class="btn btn-outline sms-btn-sm" onclick="downloadStudentIdCardsPdf('SINGLE')">
+                                    <i class="fas fa-file-pdf"></i> Download PDF
                                 </button>
                                 <button class="btn btn-outline sms-btn-sm" style="border-color:#10b981;color:#10b981;" onclick="downloadStudentIdCardsJpeg('SINGLE')">
-                                    <i class="fas fa-image"></i> JPEG (300 DPI)
+                                    <i class="fas fa-image"></i> Download JPEG
                                 </button>
                             </div>
                         </div>
@@ -1300,9 +1300,9 @@
         </div>
     </div>
 
-    <script src="sms-config.js?v=20261231g"></script>
-    <script src="id-card-utils.js?v=20261231g"></script>
-    <script src="proformas.js?v=20261231g"></script>
-    <script src="sms.js?v=20261231g"></script>
+    <script src="sms-config.js?v=20261231h"></script>
+    <script src="id-card-utils.js?v=20261231h"></script>
+    <script src="proformas.js?v=20261231h"></script>
+    <script src="sms.js?v=20261231h"></script>
 </body>
 </html>

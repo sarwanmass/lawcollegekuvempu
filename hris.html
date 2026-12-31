@@ -795,11 +795,11 @@
                             <option value="A4" selected>A4 Sheet (Fits 9 Cards • 3×3)</option>
                             <option value="12X18">12 × 18" Sheet (Fits 25 Cards • 5×5)</option>
                         </select>
-                        <button id="fac-batch-print-btn" class="btn btn-primary sms-btn-sm" onclick="printFacultyIdCards('SELECTED')">
-                            <i class="fas fa-file-pdf"></i> Export PDF / Print
+                        <button id="fac-batch-print-btn" class="btn btn-primary sms-btn-sm" onclick="downloadFacultyIdCardsPdf('SELECTED')">
+                            <i class="fas fa-file-pdf"></i> Download PDF
                         </button>
                         <button id="fac-batch-jpeg-btn" class="btn btn-outline sms-btn-sm" style="border-color:#10b981;color:#10b981;" onclick="downloadFacultyIdCardsJpeg('SELECTED')">
-                            <i class="fas fa-image"></i> Export JPEG (300 DPI)
+                            <i class="fas fa-image"></i> Download JPEG (300 DPI)
                         </button>
                     </div>
                 </div>
@@ -832,11 +832,11 @@
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
                             <strong style="font-size:0.9rem;">Live Preview (2.125 × 3.375 in)</strong>
                             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                <button class="btn btn-outline sms-btn-sm" onclick="printFacultyIdCards('SINGLE')">
-                                    <i class="fas fa-file-pdf"></i> PDF
+                                <button class="btn btn-outline sms-btn-sm" onclick="downloadFacultyIdCardsPdf('SINGLE')">
+                                    <i class="fas fa-file-pdf"></i> Download PDF
                                 </button>
                                 <button class="btn btn-outline sms-btn-sm" style="border-color:#10b981;color:#10b981;" onclick="downloadFacultyIdCardsJpeg('SINGLE')">
-                                    <i class="fas fa-image"></i> JPEG (300 DPI)
+                                    <i class="fas fa-image"></i> Download JPEG
                                 </button>
                             </div>
                         </div>
@@ -1112,8 +1112,8 @@
         </div>
     </div>
 
-    <script src="hris-config.js?v=20261231g"></script>
-    <script src="id-card-utils.js?v=20261231g"></script>
-    <script src="hris.js?v=20261231g"></script>
+    <script src="hris-config.js?v=20261231h"></script>
+    <script src="id-card-utils.js?v=20261231h"></script>
+    <script src="hris.js?v=20261231h"></script>
 </body>
 </html>

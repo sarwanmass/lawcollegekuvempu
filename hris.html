@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cloud Staff HRIS Portal - Rashtrakavi Kuvempu College of Law. HR Administration & Geo-Tagged Faculty/Staff Login.">
+    <title>Staff HRIS Portal | Rashtrakavi Kuvempu College of Law</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="sms.css">
+    <link rel="stylesheet" href="hris.css">
+</head>
+<body class="sms-app-shell">
+
+    <!-- Top HRIS Header -->
+    <header class="sms-topbar">
+        <div class="sms-topbar-brand">
+            <a href="index.html" title="Return to Public Website" style="display:flex;align-items:center;gap:12px;">
+                <img src="assets/images/branding/college_emblem.png" alt="RKLC Emblem">
+                <div>
+                    <div class="sms-topbar-title">Rashtrakavi Kuvempu College of Law</div>
+                    <div class="sms-topbar-sub">Cloud Staff HRIS &amp; Geo-Tagged Attendance System</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="sms-topbar-actions">
+            <span id="hris-cloud-pill" class="sms-cloud-pill disconnected">
+                <i class="fas fa-cloud"></i> <span>Checking Cloud...</span>
+            </span>
+
+            <span id="hris-role-badge" class="sms-role-badge admin" style="display:none;">
+                <i class="fas fa-id-badge"></i> <span id="hris-role-text">STAFF</span>
+            </span>
+
+            <a id="hris-drive-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline sms-btn-sm" style="display:none;">
+                <i class="fab fa-google-drive"></i> HRIS Drive
+            </a>
+
+            <button id="hris-sync-btn" class="btn btn-outline sms-btn-sm" style="display:none;" onclick="syncHrisFromCloud()">
+                <i class="fas fa-rotate"></i> Sync
+            </button>
+
+            <a href="admin.html" class="btn btn-outline sms-btn-sm" title="Open Student Management &amp; ID Cards">
+                <i class="fas fa-user-graduate"></i> Students &amp; IDs
+            </a>
+
+            <button class="theme-toggle" id="hris-theme-btn" aria-label="Toggle Dark Mode" onclick="toggleHrisTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+
+            <button id="hris-logout-btn" class="btn btn-outline sms-btn-sm" style="display:none;border-color:rgba(239,68,68,0.45);color:var(--color-error);" onclick="logoutHris()">
+                <i class="fas fa-power-off"></i> Sign Out
+            </button>
+        </div>
+    </header>
+
+    <!-- ====================================================================
+         1. GEO-TAGGED HRIS LOGIN GATE
+         ==================================================================== -->
+    <main id="hris-login-screen" class="sms-login-wrapper">
+        <div class="sms-login-card" style="max-width:520px;">
+            <div style="text-align:center;margin-bottom:20px;">
+                <img src="assets/images/branding/college_emblem.png" alt="RKLC" style="width:62px;height:62px;object-fit:contain;margin-bottom:8px;">
+                <h1 style="font-family:var(--font-heading);font-size:1.48rem;font-weight:800;">Staff HRIS &amp; Geo-Tag Login</h1>
+                <p style="font-size:0.83rem;color:var(--text-secondary);margin-top:4px;">
+                    HR Main Backend &amp; Geo-Verified Faculty / Staff Portal
+                </p>
+            </div>
+
+            <!-- Live Geo-Tag Capture Card -->
+            <div id="login-geo-card" class="geo-status-card pending">
+                <div class="geo-radar-wrap">
+                    <div id="login-geo-ring" class="geo-radar-ring">
+                        <i class="fas fa-location-crosshairs" style="font-size:1.35rem;"></i>
+                    </div>
+                    <div style="flex:1;min-width:200px;">
+                        <div style="font-weight:700;font-size:0.88rem;" id="login-geo-title">Capturing GPS Location...</div>
+                        <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:3px;" id="login-geo-detail">
+                            Staff login requires active GPS location verification.
+                        </div>
+                        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline sms-btn-sm" onclick="captureLoginGeo(true)">
+                                <i class="fas fa-location-arrow"></i> Refresh GPS Location
+                            </button>
+                            <a id="login-geo-map-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline sms-btn-sm" style="display:none;">
+                                <i class="fas fa-map-location-dot"></i> View Pin
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="hris-login-form" onsubmit="handleHrisLogin(event)">
+                <div class="sms-field" style="margin-bottom:12px;">
+                    <label for="hris-username">Employee ID / HR Username</label>
+                    <input type="text" id="hris-username" placeholder="e.g. rklc-emp-001 or hradmin" autocomplete="username" required>
+                </div>
+                <div class="sms-field" style="margin-bottom:14px;">
+                    <label for="hris-password">Password</label>
+                    <div style="position:relative;">
+                        <input type="password" id="hris-password" placeholder="Enter HRIS password" autocomplete="current-password" required style="padding-right:42px;">
+                        <button type="button" onclick="toggleHrisPw('hris-password')" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-secondary);cursor:pointer;">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="hris-login-error" style="display:none;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);color:#f87171;padding:10px 12px;border-radius:10px;font-size:0.82rem;margin-bottom:12px;"></div>
+
+                <button type="submit" id="hris-login-btn" class="btn btn-primary" style="width:100%;padding:12px;font-weight:700;">
+                    <i class="fas fa-fingerprint" style="margin-right:6px;"></i> Geo-Tagged Sign In
+                </button>
+            </form>
+
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-color);display:flex;flex-direction:column;gap:8px;">
+                <button type="button" class="btn btn-outline sms-btn-sm" style="width:100%;" onclick="openHrisCloudSetupModal()">
+                    <i class="fab fa-google-drive"></i> Connect / Configure HRIS Google Drive URL
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ====================================================================
+         2. HRIS WORKSPACE (DYNAMIC SIDEBAR BY ROLE: HR_ADMIN vs STAFF)
+         ==================================================================== -->
+    <div id="hris-workspace" class="sms-workspace" style="display:none;">
+        <aside class="sms-sidebar">
+            <!-- HR ADMIN NAVIGATION -->
+            <div id="hr-admin-nav" style="display:none;">
+                <div class="sms-nav-group-label" style="color:#f59e0b;">HR Main Backend</div>
+                <button class="sms-nav-btn active" data-view="view-hr-overview" onclick="switchHrisView('view-hr-overview', this)">
+                    <i class="fas fa-chart-line"></i> HR Overview
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-staff-form" onclick="switchHrisView('view-hr-staff-form', this)">
+                    <i class="fas fa-user-plus"></i> Add / Update Faculty
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-directory" onclick="switchHrisView('view-hr-directory', this)">
+                    <i class="fas fa-users"></i> Staff Master Directory
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-geologs" onclick="switchHrisView('view-hr-geologs', this)">
+                    <i class="fas fa-location-dot"></i> Geo-Tagged Attendance
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-leaves" onclick="switchHrisView('view-hr-leaves', this)">
+                    <i class="fas fa-calendar-check"></i> Leave Approvals
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-payroll" onclick="switchHrisView('view-hr-payroll', this)">
+                    <i class="fas fa-indian-rupee-sign"></i> GPS Payroll &amp; Payments
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-idcards" onclick="switchHrisView('view-hr-idcards', this)">
+                    <i class="fas fa-id-card"></i> Faculty Identity Cards
+                </button>
+
+                <div class="sms-nav-group-label" style="color:#f59e0b;">HR Administration</div>
+                <button class="sms-nav-btn" data-view="view-hr-users" onclick="switchHrisView('view-hr-users', this)">
+                    <i class="fas fa-key"></i> Staff Logins &amp; Passwords
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-geosettings" onclick="switchHrisView('view-hr-geosettings', this)">
+                    <i class="fas fa-compass"></i> Campus Geo-Fence Setup
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-audit" onclick="switchHrisView('view-hr-audit', this)">
+                    <i class="fas fa-clock-rotate-left"></i> HR Audit Log
+                </button>
+            </div>
+
+            <!-- PRINCIPAL HRIS NAVIGATION (LEAVE APPROVAL & OVERSIGHT) -->
+            <div id="principal-hris-nav" style="display:none;">
+                <div class="sms-nav-group-label" style="color:#f59e0b;">Principal HRIS Desk</div>
+                <button class="sms-nav-btn active" data-view="view-hr-leaves" onclick="switchHrisView('view-hr-leaves', this)">
+                    <i class="fas fa-calendar-check"></i> Leave Approvals
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-overview" onclick="switchHrisView('view-hr-overview', this)">
+                    <i class="fas fa-chart-line"></i> HR Overview
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-directory" onclick="switchHrisView('view-hr-directory', this)">
+                    <i class="fas fa-users"></i> Staff Directory (View)
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-geologs" onclick="switchHrisView('view-hr-geologs', this)">
+                    <i class="fas fa-location-dot"></i> Geo-Tagged Attendance
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-payroll" onclick="switchHrisView('view-hr-payroll', this)">
+                    <i class="fas fa-indian-rupee-sign"></i> GPS Payroll &amp; Payments
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-idcards" onclick="switchHrisView('view-hr-idcards', this)">
+                    <i class="fas fa-id-card"></i> Faculty Identity Cards
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-audit" onclick="switchHrisView('view-hr-audit', this)">
+                    <i class="fas fa-clock-rotate-left"></i> HR Audit Log
+                </button>
+                <button class="sms-nav-btn" data-view="view-hris-password" onclick="switchHrisView('view-hris-password', this)">
+                    <i class="fas fa-key"></i> Change Password
+                </button>
+            </div>
+
+            <!-- STAFF PORTAL NAVIGATION (ONLY REQUIRED ITEMS) -->
+            <div id="staff-portal-nav" style="display:none;">
+                <div class="sms-nav-group-label">Staff Self-Service</div>
+                <button class="sms-nav-btn active" data-view="view-staff-attendance" onclick="switchHrisView('view-staff-attendance', this)">
+                    <i class="fas fa-location-crosshairs"></i> My Geo Attendance
+                </button>
+                <button class="sms-nav-btn" data-view="view-staff-profile" onclick="switchHrisView('view-staff-profile', this)">
+                    <i class="fas fa-id-card"></i> My Profile &amp; Statutory
+                </button>
+                <button class="sms-nav-btn" data-view="view-staff-salary" onclick="switchHrisView('view-staff-salary', this)">
+                    <i class="fas fa-money-check-dollar"></i> My Salary &amp; Payslip
+                </button>
+                <button class="sms-nav-btn" data-view="view-hr-idcards" onclick="switchHrisView('view-hr-idcards', this)">
+                    <i class="fas fa-id-card"></i> My Faculty ID Card
+                </button>
+                <button class="sms-nav-btn" data-view="view-staff-leaves" onclick="switchHrisView('view-staff-leaves', this)">
+                    <i class="fas fa-calendar-plus"></i> Leave &amp; Password
+                </button>
+            </div>
+        </aside>
+
+        <section class="sms-main">
+
+            <!-- ============================================================
+                 HR ADMIN VIEWS
+                 ============================================================ -->
+            <div id="view-hr-overview" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>HR Main Backend Overview</h2>
+                        <p>Live Staff Master, Statutory Compliance (PAN/ESI/PF/Bank) &amp; Geo-Tagged Attendance</p>
+                    </div>
+                    <div id="hr-overview-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn btn-primary sms-btn-sm" onclick="openNewStaffForm()">
+                            <i class="fas fa-user-plus"></i> Add Faculty / Staff
+                        </button>
+                        <button class="btn btn-outline sms-btn-sm" onclick="triggerHrisBackup()">
+                            <i class="fab fa-google-drive"></i> Save Drive Backup
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sms-stats-grid">
+                    <div class="sms-stat-card">
+                        <div class="sms-stat-label">Active Staff / Faculty</div>
+                        <div class="sms-stat-value" id="hr-stat-total">0</div>
+                        <div class="sms-stat-sub" id="hr-stat-split">0 Teaching / 0 Non-Teaching</div>
+                    </div>
+                    <div class="sms-stat-card">
+                        <div class="sms-stat-label">Today's Geo Punches</div>
+                        <div class="sms-stat-value" id="hr-stat-today-geo">0</div>
+                        <div class="sms-stat-sub" id="hr-stat-campus-sub">Inside Campus Today</div>
+                    </div>
+                    <div class="sms-stat-card">
+                        <div class="sms-stat-label">Monthly Net Payroll</div>
+                        <div class="sms-stat-value" id="hr-stat-payroll">Rs. 0</div>
+                        <div class="sms-stat-sub">Active staff combined net pay</div>
+                    </div>
+                    <div class="sms-stat-card">
+                        <div class="sms-stat-label">Pending Leaves</div>
+                        <div class="sms-stat-value" id="hr-stat-leaves">0</div>
+                        <div class="sms-stat-sub">Awaiting HR decision</div>
+                    </div>
+                </div>
+
+                <div class="sms-panel">
+                    <div class="sms-panel-title"><span><i class="fas fa-location-dot"></i> Latest Geo-Tagged Staff Logins &amp; Punches</span></div>
+                    <div id="hr-overview-geo-table" class="sms-table-scroll"></div>
+                </div>
+            </div>
+
+            <!-- HR ADD / UPDATE FACULTY & STAFF FORM -->
+            <div id="view-hr-staff-form" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2 id="hr-form-heading">Add / Update Faculty &amp; Staff Profile</h2>
+                        <p>HR-managed complete record: Photo, Employee ID, Email, Bank, PAN, ESI, PF/UAN, Salary &amp; Drive Docs</p>
+                    </div>
+                    <button type="button" class="btn btn-outline sms-btn-sm" onclick="openNewStaffForm()">
+                        <i class="fas fa-eraser"></i> New / Clear Form
+                    </button>
+                </div>
+
+                <form id="hr-staff-form" onsubmit="submitHrStaffForm(event)">
+                    <input type="hidden" id="emp-is-edit" value="">
+
+                    <!-- 1. Photo & Identity -->
+                    <div class="sms-panel">
+                        <div class="sms-panel-title"><span>1. Employee Identity &amp; Official Profile</span></div>
+                        <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px;align-items:flex-start;">
+                            <div class="sms-photo-box" id="emp-photo-preview">
+                                <i class="fas fa-user-tie" style="font-size:2rem;margin-bottom:6px;"></i>
+                                <span>Staff Photo</span>
+                            </div>
+                            <div style="flex:1;min-width:240px;">
+                                <div class="sms-field" style="margin-bottom:10px;">
+                                    <label for="emp-photo-input">Upload Faculty / Staff Photo (Stored in Google Drive)</label>
+                                    <input type="file" id="emp-photo-input" accept="image/*" onchange="handleHrisPhotoSelect(event)">
+                                </div>
+                                <div class="sms-form-grid">
+                                    <div class="sms-field">
+                                        <label for="emp-id">Employee ID (Auto if blank)</label>
+                                        <input type="text" id="emp-id" class="sms-uppercase" placeholder="e.g. RKLC-EMP-001">
+                                    </div>
+                                    <div class="sms-field">
+                                        <label for="emp-fullname">Full Name (With Title) *</label>
+                                        <input type="text" id="emp-fullname" placeholder="e.g. Dr. Gurumurthy T.N" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sms-form-grid">
+                            <div class="sms-field">
+                                <label for="emp-type">Staff Category *</label>
+                                <select id="emp-type" required>
+                                    <option value="Teaching Faculty">Teaching Faculty</option>
+                                    <option value="Non-Teaching Staff">Non-Teaching Staff</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-designation">Designation *</label>
+                                <input type="text" id="emp-designation" list="designation-suggestions" placeholder="e.g. Assistant Professor" required>
+                                <datalist id="designation-suggestions"></datalist>
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-dept">Department</label>
+                                <input type="text" id="emp-dept" value="Law">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-qual">Qualification</label>
+                                <input type="text" id="emp-qual" placeholder="e.g. B.A., LL.B., LL.M., Ph.D">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-exp">Experience (Years)</label>
+                                <input type="text" id="emp-exp" placeholder="e.g. 5 Years Teaching">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-bci">Bar Council Enrolment No.</label>
+                                <input type="text" id="emp-bci" placeholder="If applicable">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-kslu-ref">KSLU / UGC Approval Ref No.</label>
+                                <input type="text" id="emp-kslu-ref" placeholder="University approval letter ref">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-doj">Date of Joining (DD/MM/YYYY) *</label>
+                                <input type="text" id="emp-doj" placeholder="DD/MM/YYYY" maxlength="10" oninput="hrisFormatDmyInput(this)" required>
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-dob">Date of Birth (DD/MM/YYYY)</label>
+                                <input type="text" id="emp-dob" placeholder="DD/MM/YYYY" maxlength="10" oninput="hrisFormatDmyInput(this)">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-gender">Gender</label>
+                                <select id="emp-gender">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-blood">Blood Group</label>
+                                <input type="text" id="emp-blood" placeholder="e.g. O+">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-marital">Marital Status</label>
+                                <select id="emp-marital">
+                                    <option value="Unmarried">Unmarried</option>
+                                    <option value="Married">Married</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-status">Employment Status</label>
+                                <select id="emp-status">
+                                    <option value="ACTIVE">ACTIVE</option>
+                                    <option value="ON_LEAVE">ON LEAVE</option>
+                                    <option value="INACTIVE">INACTIVE / RELIEVED</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Contact & Addresses -->
+                    <div class="sms-panel">
+                        <div class="sms-panel-title"><span>2. Email, Contact &amp; Address Details</span></div>
+                        <div class="sms-form-grid">
+                            <div class="sms-field">
+                                <label for="emp-official-email">Official Email *</label>
+                                <input type="email" id="emp-official-email" required>
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-personal-email">Personal Email</label>
+                                <input type="email" id="emp-personal-email">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-mobile">Mobile Number *</label>
+                                <input type="tel" id="emp-mobile" required>
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-emerg-name">Emergency Contact Name</label>
+                                <input type="text" id="emp-emerg-name">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-emerg-phone">Emergency Contact Phone</label>
+                                <input type="tel" id="emp-emerg-phone">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-pres-addr">Present Residential Address</label>
+                                <input type="text" id="emp-pres-addr">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-perm-addr">Permanent Address</label>
+                                <input type="text" id="emp-perm-addr">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Statutory IDs: PAN, Aadhaar, PF/UAN, ESI -->
+                    <div class="sms-panel">
+                        <div class="sms-panel-title"><span>3. Statutory Registrations (PAN, Aadhaar, PF / UAN, ESI)</span></div>
+                        <div class="sms-form-grid">
+                            <div class="sms-field">
+                                <label for="emp-pan">PAN Number *</label>
+                                <input type="text" id="emp-pan" class="sms-uppercase" maxlength="10" placeholder="ABCDE1234F" required>
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-aadhaar">Aadhaar Number</label>
+                                <input type="text" id="emp-aadhaar" maxlength="14" placeholder="12-digit Aadhaar">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-pf-uan">PF / UAN Number</label>
+                                <input type="text" id="emp-pf-uan" placeholder="12-digit UAN / PF No.">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-esi">ESI Number (ESIC IP No.)</label>
+                                <input type="text" id="emp-esi" placeholder="10 or 17-digit ESIC No. / N.A.">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-pt">Professional Tax (PT) Applicable?</label>
+                                <select id="emp-pt">
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Bank & Salary Details -->
+                    <div class="sms-panel">
+                        <div class="sms-panel-title"><span>4. Bank Account &amp; Monthly Payroll Structure</span></div>
+                        <div class="sms-form-grid" style="margin-bottom:14px;">
+                            <div class="sms-field">
+                                <label for="emp-bank-name">Bank Name *</label>
+                                <input type="text" id="emp-bank-name" placeholder="e.g. State Bank of India" required>
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-bank-branch">Branch Name</label>
+                                <input type="text" id="emp-bank-branch">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-bank-acc">Bank Account Number *</label>
+                                <input type="text" id="emp-bank-acc" required>
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-bank-ifsc">IFSC Code *</label>
+                                <input type="text" id="emp-bank-ifsc" class="sms-uppercase" maxlength="11" placeholder="SBIN0001234" required>
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-bank-type">Account Type</label>
+                                <select id="emp-bank-type">
+                                    <option value="Salary">Salary Account</option>
+                                    <option value="Savings">Savings Account</option>
+                                </select>
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-pay-scale">Pay Scale / Grade</label>
+                                <input type="text" id="emp-pay-scale" placeholder="e.g. UGC Scale / Consolidated">
+                            </div>
+                        </div>
+
+                        <div class="sms-form-grid">
+                            <div class="sms-field">
+                                <label for="emp-basic">Basic Pay (Rs.)</label>
+                                <input type="number" id="emp-basic" min="0" value="0" oninput="recalcHrSalary()">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-allow">DA / HRA / Allowances (Rs.)</label>
+                                <input type="number" id="emp-allow" min="0" value="0" oninput="recalcHrSalary()">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-pf-ded">PF Employee Deduction (Rs.)</label>
+                                <input type="number" id="emp-pf-ded" min="0" value="0" oninput="recalcHrSalary()">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-esi-ded">ESI Employee Deduction (Rs.)</label>
+                                <input type="number" id="emp-esi-ded" min="0" value="0" oninput="recalcHrSalary()">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-pt-ded">PT / TDS Deduction (Rs.)</label>
+                                <input type="number" id="emp-pt-ded" min="0" value="0" oninput="recalcHrSalary()">
+                            </div>
+                        </div>
+
+                        <div class="hris-salary-bar">
+                            <div>
+                                <div class="hris-kv-label">Gross Monthly Salary</div>
+                                <div id="emp-gross-display" style="font-size:1.25rem;font-weight:800;">Rs. 0</div>
+                            </div>
+                            <div>
+                                <div class="hris-kv-label">Total Deductions (PF+ESI+PT)</div>
+                                <div id="emp-ded-display" style="font-size:1.25rem;font-weight:800;color:#f59e0b;">Rs. 0</div>
+                            </div>
+                            <div>
+                                <div class="hris-kv-label" style="color:#10b981;">Net Payable Salary</div>
+                                <div id="emp-net-display" style="font-size:1.35rem;font-weight:800;color:#10b981;">Rs. 0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Documents & Optional Staff Login Creation -->
+                    <div class="sms-panel">
+                        <div class="sms-panel-title"><span>5. Google Drive Documents &amp; Staff Portal Login</span></div>
+                        <div style="padding:12px;border:1px dashed var(--border-color);border-radius:12px;margin-bottom:14px;">
+                            <label style="font-weight:700;font-size:0.85rem;display:block;margin-bottom:8px;">
+                                <i class="fab fa-google-drive"></i> Upload Staff Documents (Appointment Letter, PAN, Aadhaar, Cancelled Cheque, Ph.D/LL.M Certs)
+                            </label>
+                            <input type="file" id="emp-docs-input" multiple accept=".pdf,image/*" onchange="handleHrisDocsSelect(event)">
+                            <div id="emp-docs-queued" style="margin-top:8px;font-size:0.8rem;color:var(--text-secondary);"></div>
+                        </div>
+
+                        <div class="sms-form-grid">
+                            <div class="sms-field">
+                                <label for="emp-remarks">HR Remarks</label>
+                                <input type="text" id="emp-remarks" placeholder="Notes on verification, contract, etc.">
+                            </div>
+                            <div class="sms-field">
+                                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                                    <input type="checkbox" id="emp-create-login" style="width:auto;" onchange="document.getElementById('emp-login-fields').style.display=this.checked?'grid':'none'">
+                                    <span>Create / Reset Staff Login Password Now</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="emp-login-fields" class="sms-form-grid" style="display:none;margin-top:12px;">
+                            <div class="sms-field">
+                                <label for="emp-login-username">Staff Login Username (defaults to Emp ID)</label>
+                                <input type="text" id="emp-login-username" placeholder="e.g. rklc-emp-001">
+                            </div>
+                            <div class="sms-field">
+                                <label for="emp-login-password">Initial / New Password (min 6 chars)</label>
+                                <input type="password" id="emp-login-password" placeholder="Set staff password">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;justify-content:flex-end;gap:12px;">
+                        <button type="submit" id="emp-submit-btn" class="btn btn-primary btn-lg">
+                            <i class="fas fa-cloud-arrow-up" style="margin-right:8px;"></i> Save Faculty / Staff Record to Google Drive
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- HR STAFF MASTER DIRECTORY -->
+            <div id="view-hr-directory" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Staff &amp; Faculty Master Directory</h2>
+                        <p>Complete HR-verified records stored in Google Drive (`Staff_Master`)</p>
+                    </div>
+                    <button class="btn btn-outline sms-btn-sm" onclick="exportHrDirectoryCSV()">
+                        <i class="fas fa-file-csv"></i> Export Staff Master CSV
+                    </button>
+                </div>
+
+                <div class="sms-panel">
+                    <div class="sms-form-grid">
+                        <div class="sms-field">
+                            <label for="hr-dir-search">Search Name / Emp ID / PAN / Email / Mobile</label>
+                            <input type="text" id="hr-dir-search" oninput="renderHrDirectoryTable()" placeholder="Type to search...">
+                        </div>
+                        <div class="sms-field">
+                            <label for="hr-dir-type">Staff Category</label>
+                            <select id="hr-dir-type" onchange="renderHrDirectoryTable()">
+                                <option value="ALL">All Staff</option>
+                                <option value="Teaching Faculty">Teaching Faculty</option>
+                                <option value="Non-Teaching Staff">Non-Teaching Staff</option>
+                            </select>
+                        </div>
+                        <div class="sms-field">
+                            <label for="hr-dir-status">Employment Status</label>
+                            <select id="hr-dir-status" onchange="renderHrDirectoryTable()">
+                                <option value="ALL">All Statuses</option>
+                                <option value="ACTIVE">ACTIVE</option>
+                                <option value="ON_LEAVE">ON LEAVE</option>
+                                <option value="INACTIVE">INACTIVE</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sms-table-scroll sms-panel" style="padding:0;">
+                    <table class="sms-data-table">
+                        <thead>
+                            <tr>
+                                <th>Emp ID</th>
+                                <th>Faculty / Staff</th>
+                                <th>Designation &amp; DOJ</th>
+                                <th>Email &amp; Mobile</th>
+                                <th>PAN / UAN / ESI</th>
+                                <th>Bank &amp; Net Pay</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hr-directory-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- HR GEO-TAGGED ATTENDANCE LOGS -->
+            <div id="view-hr-geologs" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Geo-Tagged Attendance &amp; Login Logs</h2>
+                        <p>Every staff login, check-in, check-out &amp; blocked out-of-range attempt with GPS pin</p>
+                    </div>
+                    <button class="btn btn-outline sms-btn-sm" onclick="exportGeoLogsCSV()">
+                        <i class="fas fa-file-csv"></i> Export Geo Logs CSV
+                    </button>
+                </div>
+
+                <div class="sms-panel">
+                    <div class="sms-form-grid">
+                        <div class="sms-field">
+                            <label for="geo-filter-search">Search Staff / Emp ID</label>
+                            <input type="text" id="geo-filter-search" oninput="renderHrGeoLogsTable()" placeholder="Search name or ID...">
+                        </div>
+                        <div class="sms-field">
+                            <label for="geo-filter-date">Date (DD/MM/YYYY)</label>
+                            <input type="text" id="geo-filter-date" placeholder="DD/MM/YYYY" maxlength="10" oninput="hrisFormatDmyInput(this);renderHrGeoLogsTable()">
+                        </div>
+                        <div class="sms-field">
+                            <label for="geo-filter-status">Geo-Fence Status</label>
+                            <select id="geo-filter-status" onchange="renderHrGeoLogsTable()">
+                                <option value="ALL">All Locations</option>
+                                <option value="INSIDE_CAMPUS">INSIDE CAMPUS</option>
+                                <option value="OUTSIDE_CAMPUS">OUTSIDE CAMPUS</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sms-table-scroll sms-panel" style="padding:0;">
+                    <table class="sms-data-table">
+                        <thead>
+                            <tr>
+                                <th>Date &amp; Time</th>
+                                <th>Emp ID &amp; Staff</th>
+                                <th>Event</th>
+                                <th>GPS Coordinates</th>
+                                <th>Distance</th>
+                                <th>Status</th>
+                                <th>Map &amp; Device</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hr-geologs-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- HR LEAVE APPROVALS -->
+            <div id="view-hr-leaves" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Staff Leave Approvals</h2>
+                        <p>Approve or reject leave applications submitted by faculty and staff</p>
+                    </div>
+                </div>
+                <div class="sms-table-scroll sms-panel" style="padding:0;">
+                    <table class="sms-data-table">
+                        <thead>
+                            <tr>
+                                <th>Leave ID</th>
+                                <th>Staff</th>
+                                <th>Type &amp; Dates</th>
+                                <th>Days</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Principal / HR Decision</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hr-leaves-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- HR GPS-DRIVEN PAYROLL & BANK PAYMENT DISBURSEMENT -->
+            <div id="view-hr-payroll" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>HR Payroll &amp; Bank Payment System (GPS-Driven)</h2>
+                        <p>Computes Payable Days, LOP Deductions &amp; Net Salary directly from Google Drive Geo-Attendance &amp; Leaves</p>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn btn-outline sms-btn-sm" onclick="exportHrPayrollBankCsv()">
+                            <i class="fas fa-file-csv"></i> Export Bank NEFT CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sms-panel">
+                    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+                        <div class="sms-field" style="width:170px;">
+                            <label for="hr-pay-month">Payroll Month</label>
+                            <input type="month" id="hr-pay-month" onchange="calculateHrPayrollFromGps()">
+                        </div>
+                        <div class="sms-field" style="width:160px;">
+                            <label for="hr-pay-working-days">Working Days</label>
+                            <input type="number" id="hr-pay-working-days" value="26" min="1" max="31" onchange="calculateHrPayrollFromGps()">
+                        </div>
+                        <div class="sms-field" style="width:210px;">
+                            <label for="hr-pay-mode">GPS Attendance Mode</label>
+                            <select id="hr-pay-mode" onchange="calculateHrPayrollFromGps()">
+                                <option value="STRICT_GPS">Strict GPS Verified + Approved Leaves</option>
+                                <option value="FULL_PRESENT">Full Month (Exempt / Transition)</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary sms-btn-sm" onclick="calculateHrPayrollFromGps()">
+                            <i class="fas fa-calculator"></i> Recalculate from GPS
+                        </button>
+                        <button class="btn btn-outline sms-btn-sm" style="border-color:#10b981;color:#10b981;" onclick="saveAndDisburseHrPayroll('DISBURSED')">
+                            <i class="fas fa-paper-plane"></i> Save &amp; Mark Paid in Google Drive
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sms-stats-grid">
+                    <div class="sms-stat-card">
+                        <div class="sms-stat-label">Payroll Status</div>
+                        <div class="sms-stat-value" id="hr-pay-stat-status" style="font-size:1.25rem;">DRAFT</div>
+                        <div class="sms-stat-sub" id="hr-pay-stat-batch">Not yet saved to Google Drive</div>
+                    </div>
+                    <div class="sms-stat-card">
+                        <div class="sms-stat-label">Total Gross Earnings</div>
+                        <div class="sms-stat-value" id="hr-pay-stat-gross">Rs. 0</div>
+                        <div class="sms-stat-sub" id="hr-pay-stat-count">0 active staff</div>
+                    </div>
+                    <div class="sms-stat-card">
+                        <div class="sms-stat-label">Statutory + LOP Deductions</div>
+                        <div class="sms-stat-value" id="hr-pay-stat-ded" style="color:#f59e0b;">Rs. 0</div>
+                        <div class="sms-stat-sub">PF + ESI + PT/TDS + LOP</div>
+                    </div>
+                    <div class="sms-stat-card">
+                        <div class="sms-stat-label">Net Payable Salary</div>
+                        <div class="sms-stat-value" id="hr-pay-stat-net" style="color:#10b981;">Rs. 0</div>
+                        <div class="sms-stat-sub">NEFT Bank Disbursement Total</div>
+                    </div>
+                </div>
+
+                <div class="sms-table-scroll sms-panel" style="padding:0;">
+                    <table class="sms-data-table">
+                        <thead>
+                            <tr>
+                                <th>Emp ID &amp; Name</th>
+                                <th>GPS Days</th>
+                                <th>Paid Leaves</th>
+                                <th>LOP Days</th>
+                                <th>Payable</th>
+                                <th>Gross (Rs.)</th>
+                                <th>Deductions</th>
+                                <th>Net Pay (Rs.)</th>
+                                <th>Bank / UTR</th>
+                                <th>Payslip</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hr-payroll-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- FACULTY IDENTITY CARD GENERATOR (WITH CODE 128 BARCODE) -->
+            <div id="view-hr-idcards" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Faculty &amp; Staff Identity Card Generator</h2>
+                        <p>Official College Emblem &amp; Address &bull; Validity &amp; Scannable Code 128 Barcode</p>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <select id="fac-id-barcode-mode" class="form-input" style="width:auto;padding:7px 10px;font-size:0.82rem;" onchange="renderFacultyIdCardsView()">
+                            <option value="FULL">Barcode: Entire Faculty Card Data</option>
+                            <option value="ID_ONLY">Barcode: Employee ID Only</option>
+                        </select>
+                        <button id="fac-batch-print-btn" class="btn btn-primary sms-btn-sm" onclick="printFacultyIdCards('SELECTED')">
+                            <i class="fas fa-print"></i> Print Selected / All Cards
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:18px;align-items:start;">
+                    <div class="sms-panel" id="fac-id-list-panel">
+                        <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+                            <input type="text" id="fac-id-search" class="form-input" placeholder="Search Faculty Name, Emp ID, Designation..." oninput="renderFacultyIdCardsView()" style="flex:1;min-width:180px;">
+                            <div class="sms-field" style="width:155px;">
+                                <input type="text" id="fac-id-valid-till" class="form-input" value="31/07/2029" placeholder="Valid Till (DD/MM/YYYY)" onchange="renderFacultyIdCardsView()">
+                            </div>
+                        </div>
+                        <div class="sms-table-scroll" style="max-height:480px;">
+                            <table class="sms-data-table">
+                                <thead>
+                                    <tr>
+                                        <th><input type="checkbox" id="fac-id-select-all" onchange="toggleSelectAllFacultyIds(this.checked)"></th>
+                                        <th>Emp ID</th>
+                                        <th>Faculty Name</th>
+                                        <th>Designation</th>
+                                        <th>Preview</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fac-idcards-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="sms-panel" style="text-align:center;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                            <strong style="font-size:0.9rem;">Live Faculty Identity Card Preview</strong>
+                            <button class="btn btn-outline sms-btn-sm" onclick="printFacultyIdCards('SINGLE')">
+                                <i class="fas fa-print"></i> Print This Card
+                            </button>
+                        </div>
+                        <div id="fac-idcard-preview-box" style="display:flex;justify-content:center;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HR STAFF LOGINS & PASSWORDS -->
+            <div id="view-hr-users" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>HR &amp; Staff Login Accounts</h2>
+                        <p>Create or reset Staff logins (linked to Emp ID) and HR Admin accounts</p>
+                    </div>
+                </div>
+                <div class="sms-panel">
+                    <div class="sms-panel-title"><span>Create / Update Login Account</span></div>
+                    <form onsubmit="saveHrUserAccount(event)" class="sms-form-grid">
+                        <div class="sms-field"><label for="husr-username">Username *</label><input type="text" id="husr-username" placeholder="e.g. rklc-emp-001" required></div>
+                        <div class="sms-field"><label for="husr-empid">Linked Employee ID (Required for STAFF)</label><input type="text" id="husr-empid" class="sms-uppercase" placeholder="e.g. RKLC-EMP-001"></div>
+                        <div class="sms-field"><label for="husr-fullname">Full Name *</label><input type="text" id="husr-fullname" required></div>
+                        <div class="sms-field">
+                            <label for="husr-role">Role</label>
+                            <select id="husr-role">
+                                <option value="STAFF">STAFF (Geo-Tagged Login, Own Data Only)</option>
+                                <option value="PRINCIPAL">PRINCIPAL (Approve Leaves &amp; Oversight)</option>
+                                <option value="HR_ADMIN">HR_ADMIN (Main Backend Admin)</option>
+                            </select>
+                        </div>
+                        <div class="sms-field">
+                            <label for="husr-status">Status</label>
+                            <select id="husr-status"><option value="ACTIVE">ACTIVE</option><option value="DISABLED">DISABLED</option></select>
+                        </div>
+                        <div class="sms-field"><label for="husr-pw">Password (min 6 chars / blank to keep)</label><input type="password" id="husr-pw"></div>
+                        <div class="sms-field" style="justify-content:flex-end;">
+                            <button type="submit" class="btn btn-primary">Save User Account</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="sms-table-scroll sms-panel" style="padding:0;">
+                    <table class="sms-data-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Emp ID</th>
+                                <th>Full Name</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Last Login &amp; Geo-Tag</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hr-users-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- HR CAMPUS GEO-FENCE SETUP -->
+            <div id="view-hr-geosettings" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Campus Geo-Fence Configuration</h2>
+                        <p>Define the college GPS coordinates and allowed radius for Staff geo-tagged login &amp; attendance</p>
+                    </div>
+                </div>
+                <div class="sms-panel">
+                    <form onsubmit="saveGeoSettings(event)" class="sms-form-grid">
+                        <div class="sms-field" style="grid-column:1/-1;"><label for="geo-set-name">Campus Name</label><input type="text" id="geo-set-name" required></div>
+                        <div class="sms-field"><label for="geo-set-lat">Campus Latitude *</label><input type="number" step="0.0000001" id="geo-set-lat" required></div>
+                        <div class="sms-field"><label for="geo-set-lng">Campus Longitude *</label><input type="number" step="0.0000001" id="geo-set-lng" required></div>
+                        <div class="sms-field"><label for="geo-set-radius">Allowed Geo-Fence Radius (Meters) *</label><input type="number" min="20" id="geo-set-radius" required></div>
+                        <div class="sms-field">
+                            <label for="geo-set-strict">Staff Campus Lock Mode</label>
+                            <select id="geo-set-strict">
+                                <option value="true">Strict Lock: Block Staff login if outside campus radius</option>
+                                <option value="false">Log Only: Allow login anywhere but tag distance/status</option>
+                            </select>
+                        </div>
+                        <div class="sms-field"><label for="geo-set-start">Shift Start Time</label><input type="time" id="geo-set-start"></div>
+                        <div class="sms-field"><label for="geo-set-end">Shift End Time</label><input type="time" id="geo-set-end"></div>
+                        <div class="sms-field" style="grid-column:1/-1;display:flex;flex-direction:row;gap:10px;flex-wrap:wrap;">
+                            <button type="submit" class="btn btn-primary sms-btn-sm"><i class="fas fa-save"></i> Save Geo-Fence to Google Drive</button>
+                            <button type="button" class="btn btn-outline sms-btn-sm" onclick="useCurrentGpsAsCampus()"><i class="fas fa-crosshairs"></i> Use My Current GPS as Campus Center</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- HR AUDIT LOG -->
+            <div id="view-hr-audit" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>HR Cloud Audit Log</h2>
+                        <p>Immutable log of HR edits, staff logins, leaves, and backups</p>
+                    </div>
+                </div>
+                <div class="sms-table-scroll sms-panel" style="padding:0;">
+                    <table class="sms-data-table">
+                        <thead>
+                            <tr><th>Date &amp; Time</th><th>Actor</th><th>Role</th><th>Action</th><th>Target</th><th>Summary</th><th>Geo Snapshot</th></tr>
+                        </thead>
+                        <tbody id="hr-audit-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 STAFF SELF-SERVICE PORTAL VIEWS (ONLY REQUIRED ITEMS)
+                 ============================================================ -->
+            <div id="view-staff-attendance" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>My Geo-Tagged Attendance</h2>
+                        <p id="staff-welcome-sub">Geo-verified staff attendance portal</p>
+                    </div>
+                </div>
+
+                <div id="staff-live-geo-card" class="geo-status-card pending">
+                    <div class="geo-radar-wrap">
+                        <div id="staff-geo-ring" class="geo-radar-ring"><i class="fas fa-satellite-dish" style="font-size:1.35rem;"></i></div>
+                        <div style="flex:1;min-width:220px;">
+                            <div id="staff-geo-title" style="font-weight:700;font-size:0.95rem;">Ready to capture GPS punch</div>
+                            <div id="staff-geo-detail" style="font-size:0.82rem;color:var(--text-secondary);margin-top:3px;">Every Check-In / Check-Out verifies your live campus location.</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center;">
+                        <input type="text" id="staff-punch-remark" placeholder="Optional note (e.g. Morning Class / Library Duty)" style="flex:1;min-width:200px;padding:9px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);">
+                        <button class="btn btn-primary sms-btn-sm" onclick="submitStaffGeoPunch('CHECK_IN')"><i class="fas fa-right-to-bracket"></i> Geo Check-In</button>
+                        <button class="btn btn-outline sms-btn-sm" onclick="submitStaffGeoPunch('CHECK_OUT')"><i class="fas fa-right-from-bracket"></i> Geo Check-Out</button>
+                    </div>
+                </div>
+
+                <div class="sms-panel" style="padding:0;">
+                    <div class="sms-panel-title" style="padding:16px 18px 10px;margin-bottom:0;"><span>My Recent Geo-Tagged Punches</span></div>
+                    <div class="sms-table-scroll">
+                        <table class="sms-data-table">
+                            <thead><tr><th>Date</th><th>Time</th><th>Event</th><th>Coordinates</th><th>Distance</th><th>Status</th><th>Map</th></tr></thead>
+                            <tbody id="staff-my-geologs-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-staff-profile" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>My HR Profile &amp; Statutory Record</h2>
+                        <p>Maintained by College HR Admin — contact HR if any correction is required.</p>
+                    </div>
+                </div>
+                <div id="staff-my-profile-container"></div>
+            </div>
+
+            <div id="view-staff-salary" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>My Salary Structure &amp; Payslip</h2>
+                        <p>HR-approved pay scale, PF/ESI deductions, and bank disbursement details</p>
+                    </div>
+                    <button class="btn btn-primary sms-btn-sm" onclick="printMyPayslip()">
+                        <i class="fas fa-print"></i> Print Payslip
+                    </button>
+                </div>
+                <div id="staff-my-salary-container"></div>
+            </div>
+
+            <div id="view-staff-leaves" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Leave Application &amp; Account Security</h2>
+                        <p>Apply for leave and manage your HRIS login password</p>
+                    </div>
+                </div>
+
+                <div class="sms-panel">
+                    <div class="sms-panel-title"><span>Apply for Leave</span></div>
+                    <form onsubmit="submitStaffLeave(event)" class="sms-form-grid">
+                        <div class="sms-field">
+                            <label for="lv-type">Leave Type *</label>
+                            <select id="lv-type">
+                                <option value="Casual Leave (CL)">Casual Leave (CL)</option>
+                                <option value="Earned Leave (EL)">Earned Leave (EL)</option>
+                                <option value="Medical Leave (ML)">Medical Leave (ML)</option>
+                                <option value="On Duty (OD)">On Duty (OD)</option>
+                                <option value="Loss of Pay (LOP)">Loss of Pay (LOP)</option>
+                            </select>
+                        </div>
+                        <div class="sms-field"><label for="lv-from">From Date (DD/MM/YYYY) *</label><input type="text" id="lv-from" placeholder="DD/MM/YYYY" maxlength="10" oninput="hrisFormatDmyInput(this)" required></div>
+                        <div class="sms-field"><label for="lv-to">To Date (DD/MM/YYYY) *</label><input type="text" id="lv-to" placeholder="DD/MM/YYYY" maxlength="10" oninput="hrisFormatDmyInput(this)" required></div>
+                        <div class="sms-field"><label for="lv-days">No. of Days *</label><input type="number" id="lv-days" min="0.5" step="0.5" value="1" required></div>
+                        <div class="sms-field" style="grid-column:1/-1;"><label for="lv-reason">Reason *</label><input type="text" id="lv-reason" required></div>
+                        <div class="sms-field"><button type="submit" class="btn btn-primary sms-btn-sm">Submit Leave Request</button></div>
+                    </form>
+                </div>
+
+                <div class="sms-panel" style="padding:0;">
+                    <div class="sms-panel-title" style="padding:16px 18px 10px;margin-bottom:0;"><span>My Leave History</span></div>
+                    <div class="sms-table-scroll">
+                        <table class="sms-data-table">
+                            <thead><tr><th>Leave ID</th><th>Type</th><th>Dates</th><th>Days</th><th>Status</th><th>HR Comment</th></tr></thead>
+                            <tbody id="staff-my-leaves-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="sms-panel">
+                    <div class="sms-panel-title"><span>Change My HRIS Password</span></div>
+                    <form onsubmit="changeStaffPassword(event)" class="sms-form-grid">
+                        <div class="sms-field"><label for="pw-cur">Current Password *</label><input type="password" id="pw-cur" required></div>
+                        <div class="sms-field"><label for="pw-new">New Password (min 6 chars) *</label><input type="password" id="pw-new" minlength="6" required></div>
+                        <div class="sms-field" style="justify-content:flex-end;"><button type="submit" class="btn btn-outline">Update Password</button></div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- SHARED PASSWORD CHANGE VIEW (FOR PRINCIPAL / HR ADMIN) -->
+            <div id="view-hris-password" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Account Security &amp; Password</h2>
+                        <p>Update your HRIS login password in Google Drive</p>
+                    </div>
+                </div>
+                <div class="sms-panel">
+                    <form onsubmit="changeHrisAnyPassword(event)" class="sms-form-grid">
+                        <div class="sms-field"><label for="apw-cur">Current Password *</label><input type="password" id="apw-cur" required></div>
+                        <div class="sms-field"><label for="apw-new">New Password (min 6 chars) *</label><input type="password" id="apw-new" minlength="6" required></div>
+                        <div class="sms-field" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">Update My Password</button></div>
+                    </form>
+                </div>
+            </div>
+
+        </section>
+    </div>
+
+    <!-- ====================================================================
+         MODALS: STAFF DOSSIER & CLOUD SETUP
+         ==================================================================== -->
+    <div id="hris-dossier-modal" class="sms-modal-backdrop" onclick="if(event.target===this) closeHrisDossierModal()">
+        <div class="sms-modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border-color);padding-bottom:10px;">
+                <h3 id="hris-dossier-title" style="font-family:var(--font-heading);">Staff HR Dossier</h3>
+                <button class="btn btn-outline sms-btn-sm" onclick="closeHrisDossierModal()"><i class="fas fa-times"></i> Close</button>
+            </div>
+            <div id="hris-dossier-body"></div>
+        </div>
+    </div>
+
+    <div id="hris-cloud-modal" class="sms-modal-backdrop" onclick="if(event.target===this) closeHrisCloudSetupModal()">
+        <div class="sms-modal-card" style="max-width:650px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid var(--border-color);padding-bottom:10px;">
+                <h3 style="font-family:var(--font-heading);"><i class="fab fa-google-drive" style="color:#10b981;"></i> Connect HRIS Google Drive Backend</h3>
+                <button class="btn btn-outline sms-btn-sm" onclick="closeHrisCloudSetupModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:12px;">
+                Connected to the College Google Drive Web App (<code>google-apps-script/Code.gs</code>) — stores Student SMS and Staff HRIS in separate Google Drive folders on the same College account.
+            </p>
+            <div style="margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="google-apps-script/Code.gs" download="Code.gs" class="btn btn-outline sms-btn-sm"><i class="fas fa-download"></i> Download Unified Code.gs</a>
+                <a href="google-apps-script/HRIS_SETUP_GUIDE.md" target="_blank" class="btn btn-outline sms-btn-sm"><i class="fas fa-book"></i> HRIS Setup Guide</a>
+            </div>
+            <div class="sms-field" style="margin-bottom:10px;">
+                <label for="hris-setup-url">HRIS Google Apps Script Web App URL</label>
+                <input type="url" id="hris-setup-url" placeholder="https://script.google.com/macros/s/.../exec">
+            </div>
+            <div id="hris-setup-status" style="font-size:0.82rem;margin-bottom:12px;"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary sms-btn-sm" onclick="testAndSaveHrisUrl()"><i class="fas fa-plug"></i> Test &amp; Save HRIS URL</button>
+                <button class="btn btn-outline sms-btn-sm" onclick="clearSavedHrisUrl()">Reset to Config Default</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="hris-config.js"></script>
+    <script src="id-card-utils.js"></script>
+    <script src="hris.js"></script>
+</body>
+</html>

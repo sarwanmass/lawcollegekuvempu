@@ -370,6 +370,7 @@ window.switchSmsView = function (viewId, btnEl) {
     const navBtn = btnEl || document.querySelector(`.sms-nav-btn[data-view="${viewId}"]`);
     if (navBtn) navBtn.classList.add('active');
 
+    if (viewId === 'view-student-idcards') renderStudentIdCardsView();
     if (viewId === 'view-proforma1') renderProforma1();
     if (viewId === 'view-proforma2') renderProforma2();
     if (viewId === 'view-proforma3') renderProforma3();
@@ -1017,6 +1018,7 @@ function hydrateStudentRecord(raw) {
 function refreshAllViews() {
     renderOverviewDashboard();
     renderDirectoryTable();
+    renderStudentIdCardsView();
     renderEnquiriesTable();
     if (isPrincipal()) {
         renderSettingsView();
@@ -1808,6 +1810,107 @@ window.triggerDriveBackup = async function () {
     } catch (err) {
         showToast(err.message, 'error');
     }
+};
+
+/* --------------------------------------------------------------------------
+   10B. STUDENT ID CARD GENERATOR (3-YEAR VALIDITY + CODE 128 BARCODE)
+   -------------------------------------------------------------------------- */
+let SMS_PREVIEW_STUDENT_ID = null;
+
+function getFilteredIdStudents() {
+    const q = String(document.getElementById('stu-id-search')?.value || '').trim().toLowerCase();
+    const yr = String(document.getElementById('stu-id-year')?.value || '').trim();
+    return (SMS_STATE.students || []).filter(s => {
+        if (yr && s.study_year !== yr) return false;
+        if (!q) return true;
+        return String(s.candidate_name || '').toLowerCase().includes(q)
+            || String(s.admission_reg_no || '').toLowerCase().includes(q)
+            || String(s.application_no || '').toLowerCase().includes(q)
+            || String(s.mobile || '').toLowerCase().includes(q);
+    });
+}
+
+window.renderStudentIdCardsView = function () {
+    const tbody = document.getElementById('stu-idcards-tbody');
+    const previewBox = document.getElementById('stu-idcard-preview-box');
+    if (!tbody || !previewBox || !window.RklcIdCard) return;
+
+    const list = getFilteredIdStudents();
+    const profile = getCollegeProfile();
+    const barcodeMode = document.getElementById('stu-id-barcode-mode')?.value || 'FULL';
+
+    if (!SMS_PREVIEW_STUDENT_ID && list.length > 0) {
+        SMS_PREVIEW_STUDENT_ID = list[0].id;
+    }
+
+    tbody.innerHTML = list.length
+        ? list.map(s => {
+            const regNo = s.admission_reg_no || s.application_no || s.id;
+            const v = window.RklcIdCard.calculateCourseValidTill(s.academic_year || s.date_of_admission || '2026-27', s.course);
+            return `<tr>
+                <td><input type="checkbox" class="stu-id-chk" value="${escapeHtml(s.id)}"></td>
+                <td><strong>${escapeHtml(regNo)}</strong></td>
+                <td>${escapeHtml(s.candidate_name)}</td>
+                <td>${escapeHtml(s.course || '3-Year LL.B')}<br><small style="color:#60a5fa;">Valid: ${escapeHtml(v.validTillDmy)}</small></td>
+                <td><button class="btn btn-outline sms-btn-sm" onclick="previewStudentIdCard('${escapeHtml(s.id)}')">Preview</button></td>
+            </tr>`;
+        }).join('')
+        : '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-secondary);">No students found in Google Drive ledger.</td></tr>';
+
+    const active = list.find(s => String(s.id) === String(SMS_PREVIEW_STUDENT_ID)) || list[0];
+    previewBox.innerHTML = active
+        ? window.RklcIdCard.renderCollegeIdCardHtml({ mode: 'STUDENT', record: active, collegeProfile: profile, barcodeMode })
+        : '<div style="padding:24px;color:var(--text-secondary);">Select a student to preview their ID card.</div>';
+};
+
+window.previewStudentIdCard = function (id) {
+    SMS_PREVIEW_STUDENT_ID = id;
+    renderStudentIdCardsView();
+};
+
+window.toggleSelectAllStudentIds = function (checked) {
+    document.querySelectorAll('.stu-id-chk').forEach(chk => { chk.checked = checked; });
+};
+
+window.printStudentIdCards = function (mode) {
+    if (!window.RklcIdCard) return;
+    const profile = getCollegeProfile();
+    const barcodeMode = document.getElementById('stu-id-barcode-mode')?.value || 'FULL';
+    const filtered = getFilteredIdStudents();
+
+    let toPrint = [];
+    if (mode === 'SINGLE') {
+        const active = filtered.find(s => String(s.id) === String(SMS_PREVIEW_STUDENT_ID)) || filtered[0];
+        if (active) toPrint = [active];
+    } else {
+        const checkedIds = Array.from(document.querySelectorAll('.stu-id-chk:checked')).map(c => String(c.value));
+        toPrint = checkedIds.length > 0 ? filtered.filter(s => checkedIds.includes(String(s.id))) : filtered;
+    }
+
+    if (toPrint.length === 0) {
+        return showToast('No student records selected to print.', 'error');
+    }
+
+    const cardsHtml = toPrint.map(s =>
+        window.RklcIdCard.renderCollegeIdCardHtml({ mode: 'STUDENT', record: s, collegeProfile: profile, barcodeMode })
+    ).join('');
+
+    const w = window.open('', '_blank', 'width=920,height=720');
+    if (!w) return showToast('Please allow popups to print Student ID Cards.', 'error');
+    w.document.write(`<!DOCTYPE html><html><head><title>Student ID Cards - RKLC</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 16px; background: #fff; font-family: 'Inter', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .grid { display: flex; flex-wrap: wrap; gap: 18px; justify-content: flex-start; }
+        @media print { .no-print { display: none; } body { margin: 6px; } }
+    </style></head><body>
+    <div class="no-print" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+        <strong>Rashtrakavi Kuvempu College of Law — Student ID Cards (${toPrint.length})</strong>
+        <button onclick="window.print()" style="padding:8px 16px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700;">Print / Save PDF</button>
+    </div>
+    <div class="grid">${cardsHtml}</div>
+    </body></html>`);
+    w.document.close();
 };
 
 /* --------------------------------------------------------------------------

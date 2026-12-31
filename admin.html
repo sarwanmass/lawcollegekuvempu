@@ -44,6 +44,10 @@
                 <i class="fas fa-rotate"></i> Sync
             </button>
 
+            <a href="hris.html" class="btn btn-outline sms-btn-sm" title="Switch to Staff HRIS, Payroll &amp; GPS">
+                <i class="fas fa-user-tie"></i> HRIS &amp; Payroll
+            </a>
+
             <button class="theme-toggle" id="sms-theme-btn" aria-label="Toggle Dark Mode" onclick="toggleSmsTheme()">
                 <i class="fas fa-moon"></i>
             </button>
@@ -126,6 +130,9 @@
             </button>
             <button class="sms-nav-btn" data-view="view-directory" onclick="switchSmsView('view-directory', this)">
                 <i class="fas fa-address-book"></i> Student Directory
+            </button>
+            <button class="sms-nav-btn" data-view="view-student-idcards" onclick="switchSmsView('view-student-idcards', this)">
+                <i class="fas fa-id-card"></i> Student ID Cards
             </button>
 
             <div class="sms-nav-group-label">KSLU Statutory Proformas</div>
@@ -796,6 +803,63 @@
                 </div>
             </div>
 
+            <!-- VIEW 3B: STUDENT ID CARD GENERATOR (3-YEAR VALIDITY + CODE 128 BARCODE) -->
+            <div id="view-student-idcards" class="sms-view">
+                <div class="sms-view-header">
+                    <div>
+                        <h2>Student ID Card Generator (Google Drive Registry)</h2>
+                        <p>College Emblem &amp; Address &bull; Auto-Calculated 3-Year Course Validity &bull; Code 128 Barcode</p>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <select id="stu-id-barcode-mode" class="form-input" style="width:auto;padding:7px 10px;font-size:0.82rem;" onchange="renderStudentIdCardsView()">
+                            <option value="FULL">Barcode: Entire Student Card Data</option>
+                            <option value="ID_ONLY">Barcode: Register Number Only</option>
+                        </select>
+                        <button class="btn btn-primary sms-btn-sm" onclick="printStudentIdCards('SELECTED')">
+                            <i class="fas fa-print"></i> Print Selected / All Cards
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:18px;align-items:start;">
+                    <div class="sms-panel">
+                        <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+                            <input type="text" id="stu-id-search" class="form-input" placeholder="Search by Name, Reg No, or Mobile..." oninput="renderStudentIdCardsView()" style="flex:1;min-width:180px;">
+                            <select id="stu-id-year" class="form-input" style="width:auto;" onchange="renderStudentIdCardsView()">
+                                <option value="">All Years</option>
+                                <option value="I Year">I Year</option>
+                                <option value="II Year">II Year</option>
+                                <option value="III Year">III Year</option>
+                            </select>
+                        </div>
+                        <div class="sms-table-scroll" style="max-height:520px;">
+                            <table class="sms-data-table">
+                                <thead>
+                                    <tr>
+                                        <th><input type="checkbox" id="stu-id-select-all" onchange="toggleSelectAllStudentIds(this.checked)"></th>
+                                        <th>Reg / App No</th>
+                                        <th>Student Name</th>
+                                        <th>Course &amp; Valid Till</th>
+                                        <th>Preview</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stu-idcards-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="sms-panel" style="text-align:center;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                            <strong style="font-size:0.9rem;">Live Student ID Card Preview</strong>
+                            <button class="btn btn-outline sms-btn-sm" onclick="printStudentIdCards('SINGLE')">
+                                <i class="fas fa-print"></i> Print This Card
+                            </button>
+                        </div>
+                        <div id="stu-idcard-preview-box" style="display:flex;justify-content:center;"></div>
+                    </div>
+                </div>
+            </div>
+
             <!-- VIEW 4: PROFORMA-1 -->
             <div id="view-proforma1" class="sms-view">
                 <div class="sms-view-header">
@@ -1224,6 +1288,7 @@
     </div>
 
     <script src="sms-config.js"></script>
+    <script src="id-card-utils.js"></script>
     <script src="proformas.js"></script>
     <script src="sms.js"></script>
 </body>

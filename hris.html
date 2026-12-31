@@ -791,15 +791,15 @@
                             <option value="ID_ONLY">Barcode: Employee ID Only</option>
                         </select>
                         <select id="fac-id-sheet-type" class="form-input" style="width:auto;padding:7px 10px;font-size:0.82rem;">
-                            <option value="A4">A4 Sheet (Fits 9 Cards • 3×3)</option>
-                            <option value="12X18">12 × 18 Inch Sheet (Fits 25 Cards • 5×5)</option>
-                            <option value="SINGLE">Single Card (2.125 × 3.375 in)</option>
+                            <option value="SINGLE">Individual Card (2.125 × 3.375 in)</option>
+                            <option value="A4" selected>A4 Sheet (Fits 9 Cards • 3×3)</option>
+                            <option value="12X18">12 × 18" Sheet (Fits 25 Cards • 5×5)</option>
                         </select>
                         <button id="fac-batch-print-btn" class="btn btn-primary sms-btn-sm" onclick="printFacultyIdCards('SELECTED')">
-                            <i class="fas fa-file-pdf"></i> Print / Save PDF
+                            <i class="fas fa-file-pdf"></i> Export PDF / Print
                         </button>
                         <button id="fac-batch-jpeg-btn" class="btn btn-outline sms-btn-sm" style="border-color:#10b981;color:#10b981;" onclick="downloadFacultyIdCardsJpeg('SELECTED')">
-                            <i class="fas fa-image"></i> Download Sheet JPEG (300 DPI)
+                            <i class="fas fa-image"></i> Export JPEG (300 DPI)
                         </button>
                     </div>
                 </div>
@@ -1112,8 +1112,8 @@
         </div>
     </div>
 
-    <script src="hris-config.js?v=20261231f"></script>
-    <script src="id-card-utils.js?v=20261231f"></script>
-    <script src="hris.js?v=20261231f"></script>
+    <script src="hris-config.js?v=20261231g"></script>
+    <script src="id-card-utils.js?v=20261231g"></script>
+    <script src="hris.js?v=20261231g"></script>
 </body>
 </html>

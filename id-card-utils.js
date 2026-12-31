@@ -22,7 +22,7 @@
     const SHEET_PRESETS = {
         SINGLE: {
             id: 'SINGLE',
-            label: 'Single Card (2.125 x 3.375 in)',
+            label: 'Individual Card (2.125 x 3.375 in)',
             pageCss: '2.35in 3.6in',
             widthIn: 2.125,
             heightIn: 3.375,
@@ -50,7 +50,7 @@
         },
         '12X18': {
             id: '12X18',
-            label: '12 x 18 Inch Sheet (Fits 25 Cards: 5 x 5)',
+            label: '12 x 18" Sheet (Fits 25 Cards: 5 x 5)',
             pageCss: '12in 18in portrait',
             widthIn: 12,
             heightIn: 18,
@@ -242,12 +242,10 @@
                 ['Contact', `<strong>${escapeHtml(d.contactInfo || '\u2014')}</strong>`]
               ]
             : [
-                ['Faculty Name', `<strong>${escapeHtml(d.fullName)}</strong>`],
                 ['Employee ID', `<strong style="font-family:ui-monospace,monospace;">${escapeHtml(d.idNumber)}</strong>`],
-                ['Designation', `<strong>${escapeHtml(record.designation || 'Faculty')}</strong>`],
                 ['Department', escapeHtml(record.department || 'Law Faculty')],
                 ['Valid Till', `<strong style="color:#b91c1c;">${escapeHtml(d.validTill)}</strong>`],
-                ['Address', `<span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(d.address)}</span>`],
+                ['Address', `<span style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(d.address)}</span>`],
                 ['Contact', `<strong>${escapeHtml(d.contactInfo || '\u2014')}</strong>`]
               ];
 
@@ -296,11 +294,15 @@
                 <div style="font-family:'Outfit',sans-serif;font-size:8px;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                     ${escapeHtml(d.fullName)}
                 </div>
+                ${d.isStudent ? `
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:1.5px;font-size:6.3px;font-weight:700;color:#e0f2fe;">
                     <span style="font-family:ui-monospace,monospace;">Roll: ${escapeHtml(d.idNumber)}</span>
-                    <span>${d.isStudent ? escapeHtml(d.course) : escapeHtml(record.designation || 'Faculty')}</span>
-                </div>
-                <div style="margin-top:1px;font-size:6.2px;font-weight:700;color:#fde68a;">
+                    <span>${escapeHtml(d.course)}</span>
+                </div>` : `
+                <div style="margin-top:1.5px;font-size:6.8px;font-weight:700;color:#e0f2fe;line-height:1.15;">
+                    ${escapeHtml(record.designation || 'Faculty')}
+                </div>`}
+                <div style="margin-top:1px;font-size:6px;font-weight:700;color:#fde68a;">
                     Valid Till: ${escapeHtml(d.validTill)}
                 </div>
             </div>
@@ -488,19 +490,24 @@
 
         ctx.fillStyle = '#ffffff';
         ctx.font = `800 ${8 * s}px Outfit, Arial, sans-serif`;
-        ctx.fillText(d.fullName.toUpperCase(), cw / 2, banY + 4.5 * s, cw - 14 * s);
+        ctx.fillText(d.fullName.toUpperCase(), cw / 2, banY + 4 * s, cw - 14 * s);
 
         ctx.fillStyle = '#e0f2fe';
-        ctx.font = `700 ${6.3 * s}px Inter, Arial, sans-serif`;
-        ctx.textAlign = 'left';
-        ctx.fillText(`Roll: ${d.idNumber}`, 8 * s, banY + 16 * s, cw / 2 - 8 * s);
-        ctx.textAlign = 'right';
-        ctx.fillText(d.isStudent ? d.course : (record.designation || 'Faculty'), cw - 8 * s, banY + 16 * s, cw / 2 - 8 * s);
+        ctx.font = `700 ${6.4 * s}px Inter, Arial, sans-serif`;
+        if (d.isStudent) {
+            ctx.textAlign = 'left';
+            ctx.fillText(`Roll: ${d.idNumber}`, 8 * s, banY + 15.5 * s, cw / 2 - 8 * s);
+            ctx.textAlign = 'right';
+            ctx.fillText(d.course, cw - 8 * s, banY + 15.5 * s, cw / 2 - 8 * s);
+        } else {
+            ctx.textAlign = 'center';
+            ctx.fillText(record.designation || 'Faculty', cw / 2, banY + 15.5 * s, cw - 14 * s);
+        }
 
         ctx.textAlign = 'center';
         ctx.fillStyle = '#fde68a';
-        ctx.font = `700 ${6.2 * s}px Inter, Arial, sans-serif`;
-        ctx.fillText(`Valid Till: ${d.validTill}`, cw / 2, banY + 26.5 * s);
+        ctx.font = `700 ${6.1 * s}px Inter, Arial, sans-serif`;
+        ctx.fillText(`Valid Till: ${d.validTill}`, cw / 2, banY + 26 * s);
 
         // 5. Left-Aligned Single-Side Details Block
         const rows = d.isStudent
@@ -513,9 +520,7 @@
                 ['Contact', d.contactInfo || '—']
               ]
             : [
-                ['Faculty Name', d.fullName],
                 ['Employee ID', d.idNumber],
-                ['Designation', record.designation || 'Faculty'],
                 ['Department', record.department || 'Law Faculty'],
                 ['Valid Till', d.validTill],
                 ['Address', d.address],

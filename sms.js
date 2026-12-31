@@ -1833,34 +1833,42 @@ function getFilteredIdStudents() {
 window.renderStudentIdCardsView = function () {
     const tbody = document.getElementById('stu-idcards-tbody');
     const previewBox = document.getElementById('stu-idcard-preview-box');
-    if (!tbody || !previewBox || !window.RklcIdCard) return;
-
-    const list = getFilteredIdStudents();
-    const profile = getCollegeProfile();
-    const barcodeMode = document.getElementById('stu-id-barcode-mode')?.value || 'FULL';
-
-    if (!SMS_PREVIEW_STUDENT_ID && list.length > 0) {
-        SMS_PREVIEW_STUDENT_ID = list[0].id;
+    if (!tbody || !previewBox) return;
+    if (!window.RklcIdCard) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:#ef4444;">id-card-utils.js did not load. Please refresh (Ctrl+F5).</td></tr>';
+        return;
     }
 
-    tbody.innerHTML = list.length
-        ? list.map(s => {
-            const regNo = s.admission_reg_no || s.application_no || s.id;
-            const v = window.RklcIdCard.calculateCourseValidTill(s.academic_year || s.date_of_admission || '2026-27', s.course);
-            return `<tr>
-                <td><input type="checkbox" class="stu-id-chk" value="${escapeHtml(s.id)}"></td>
-                <td><strong>${escapeHtml(regNo)}</strong></td>
-                <td>${escapeHtml(s.candidate_name)}</td>
-                <td>${escapeHtml(s.course || '3-Year LL.B')}<br><small style="color:#60a5fa;">Valid: ${escapeHtml(v.validTillDmy)}</small></td>
-                <td><button class="btn btn-outline sms-btn-sm" onclick="previewStudentIdCard('${escapeHtml(s.id)}')">Preview</button></td>
-            </tr>`;
-        }).join('')
-        : '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-secondary);">No students found in Google Drive ledger.</td></tr>';
+    try {
+        const list = getFilteredIdStudents();
+        const profile = getCollegeProfile();
+        const barcodeMode = document.getElementById('stu-id-barcode-mode')?.value || 'FULL';
 
-    const active = list.find(s => String(s.id) === String(SMS_PREVIEW_STUDENT_ID)) || list[0];
-    previewBox.innerHTML = active
-        ? window.RklcIdCard.renderCollegeIdCardHtml({ mode: 'STUDENT', record: active, collegeProfile: profile, barcodeMode })
-        : '<div style="padding:24px;color:var(--text-secondary);">Select a student to preview their ID card.</div>';
+        if (!SMS_PREVIEW_STUDENT_ID && list.length > 0) {
+            SMS_PREVIEW_STUDENT_ID = list[0].id;
+        }
+
+        tbody.innerHTML = list.length
+            ? list.map(s => {
+                const regNo = s.admission_reg_no || s.application_no || s.id;
+                const v = window.RklcIdCard.calculateCourseValidTill(s.academic_year || s.date_of_admission || '2026-27', s.course);
+                return `<tr>
+                    <td><input type="checkbox" class="stu-id-chk" value="${escapeHtml(s.id)}"></td>
+                    <td><strong>${escapeHtml(regNo)}</strong></td>
+                    <td>${escapeHtml(s.candidate_name)}</td>
+                    <td>${escapeHtml(s.course || '3-Year LL.B')}<br><small style="color:#60a5fa;">Valid: ${escapeHtml(v.validTillDmy)}</small></td>
+                    <td><button class="btn btn-outline sms-btn-sm" onclick="previewStudentIdCard('${escapeHtml(s.id)}')">Preview</button></td>
+                </tr>`;
+            }).join('')
+            : '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-secondary);">No students loaded yet. Click <strong>Sync</strong> in the top bar.</td></tr>';
+
+        const active = list.find(s => String(s.id) === String(SMS_PREVIEW_STUDENT_ID)) || list[0];
+        previewBox.innerHTML = active
+            ? window.RklcIdCard.renderCollegeIdCardHtml({ mode: 'STUDENT', record: active, collegeProfile: profile, barcodeMode })
+            : '<div style="padding:24px;color:var(--text-secondary);">Select a student to preview their ID card.</div>';
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:#ef4444;">Error rendering ID cards: ${escapeHtml(err.message)}</td></tr>`;
+    }
 };
 
 window.previewStudentIdCard = function (id) {
